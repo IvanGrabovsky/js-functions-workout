@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JS Functions Mastery Workout | Модуль 7: Функції в JavaScript (Supabase Edition)</title>
+  <title>JS Functions Mastery Workout | Модуль 7: Функції в JavaScript (Cloudflare Edition)</title>
   <meta name="description" content="Інтерактивний воркаут по роботі з функціями, винятками та DOM-компонентами в JavaScript: 202 завдання, синтаксис, області видимості, замикання, цикли, масиви, HOF та бойові патерни в естетиці Supabase.">
 
   <!-- Google Fonts -->
@@ -22,7 +22,7 @@
   <script src="https://unpkg.com/prettier@3.2.5/plugins/estree.js"></script>
 
   <!-- Supabase JS Client for realtime presence & broadcast -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 
   <style>
     /* ==========================================
@@ -55,7 +55,7 @@
       margin: 0;
       padding: 0;
       background-color: var(--bg-dark);
-      background-image: 
+      background-image:
         radial-gradient(circle at 50% 0%, rgba(62, 207, 142, 0.07) 0%, transparent 50%),
         radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
       background-size: 100% 100%, 24px 24px;
@@ -443,10 +443,44 @@
     }
 
     .editor-card {
+      position: relative;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       overflow: hidden;
+    }
+
+    .editor-auth-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 10, 0.82);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      padding: 24px;
+    }
+
+    .auth-overlay-card {
+      background: #141414;
+      border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.15));
+      border-radius: 14px;
+      padding: 28px 24px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      animation: authOverlayFadeIn 0.2s ease-out;
+    }
+
+    @keyframes authOverlayFadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .editor-header {
@@ -826,7 +860,337 @@
       border-bottom: 1px solid rgba(255,255,255,0.05);
       color: var(--text-main);
     }
-  </style>
+
+    /* ==========================================================
+       ACCESSIBLE HIGH-CONTRAST THEME STYLES: JS FUNCTIONS WORKOUT
+       ========================================================== */
+
+    /* DARK THEME (Default Supabase Obsidian) */
+    :root, [data-theme="dark"] {
+      --bg-dark: #121212;
+      --bg-surface: #1a1a1a;
+      --bg-card: #202020;
+      --border-subtle: #2e2e2e;
+      --color-primary: #3ecf8e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    [data-theme="dark"] body,
+    body:not([data-theme="light"]) {
+      background-color: #121212;
+      color: #f8fafc;
+    }
+
+    [data-theme="dark"] .header-titles h1,
+    body:not([data-theme="light"]) .header-titles h1 {
+      color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .part-title,
+    body:not([data-theme="light"]) .part-title {
+      color: #f1f5f9 !important;
+    }
+
+    [data-theme="dark"] .task-title,
+    body:not([data-theme="light"]) .task-title {
+      color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .task-goal,
+    body:not([data-theme="light"]) .task-goal {
+      color: #e2e8f0 !important;
+    }
+
+    [data-theme="dark"] .task-reqs-title,
+    body:not([data-theme="light"]) .task-reqs-title {
+      color: #94a3b8 !important;
+    }
+
+    [data-theme="dark"] .task-reqs-list,
+    body:not([data-theme="light"]) .task-reqs-list,
+    [data-theme="dark"] .task-reqs-list li,
+    body:not([data-theme="light"]) .task-reqs-list li {
+      color: #cbd5e1 !important;
+    }
+
+    [data-theme="dark"] .theory-hint-box,
+    body:not([data-theme="light"]) .theory-hint-box {
+      background: #1a1a1a !important;
+      border: 1px solid #2e2e2e !important;
+      color: #cbd5e1 !important;
+    }
+
+    [data-theme="dark"] #taskHintContent,
+    body:not([data-theme="light"]) #taskHintContent {
+      color: #e2e8f0 !important;
+    }
+
+    /* LIGHT THEME (Supabase Emerald Daylight Mode) */
+    :root[data-theme="light"],
+    [data-theme="light"] {
+      --bg-dark: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --border-subtle: #cbd5e1;
+      --border-active: #10b981;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+    }
+
+    [data-theme="light"] body,
+    body[data-theme="light"] {
+      background-color: #f8fafc !important;
+      background-image: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 60%) !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] header {
+      background: #ffffff !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+    }
+
+    [data-theme="light"] .header-titles h1 {
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .header-titles p {
+      color: #475569 !important;
+    }
+
+    [data-theme="light"] .tabs-nav {
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    [data-theme="light"] .tab-btn {
+      color: #475569 !important;
+    }
+
+    [data-theme="light"] .tab-btn:hover {
+      color: #0f172a !important;
+      background: #e2e8f0 !important;
+    }
+
+    [data-theme="light"] .tab-btn.active {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25) !important;
+    }
+
+    [data-theme="light"] .tab-btn.active::before {
+      background: #ffffff !important;
+    }
+
+    [data-theme="light"] .pill-badge {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    [data-theme="light"] .pill-badge-supabase {
+      background: #ecfdf5 !important;
+      color: #059669 !important;
+      border-color: #a7f3d0 !important;
+    }
+
+    [data-theme="light"] .student-profile-pill {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    [data-theme="light"] .supabase-card {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .task-details-box {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .task-title {
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .task-goal {
+      color: #1e293b !important;
+    }
+
+    [data-theme="light"] .task-reqs-title {
+      color: #475569 !important;
+    }
+
+    [data-theme="light"] .task-reqs-list,
+    [data-theme="light"] .task-reqs-list li {
+      color: #1e293b !important;
+    }
+
+    [data-theme="light"] .part-switcher-btn {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .part-switcher-btn:hover {
+      background: #f1f5f9 !important;
+      border-color: #10b981 !important;
+    }
+
+    [data-theme="light"] .part-switcher-btn.active {
+      background: #ecfdf5 !important;
+      border: 1px solid #10b981 !important;
+      box-shadow: 0 0 0 1px #10b981 !important;
+    }
+
+    [data-theme="light"] .part-badge {
+      color: #059669 !important;
+    }
+
+    [data-theme="light"] .part-title {
+      color: #0f172a !important;
+      font-weight: 600 !important;
+    }
+
+    [data-theme="light"] .part-count {
+      color: #475569 !important;
+    }
+
+    [data-theme="light"] .task-pill {
+      background: #f1f5f9 !important;
+      color: #1e293b !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    [data-theme="light"] .task-pill:hover {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .task-pill.active {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      border-color: #10b981 !important;
+    }
+
+    [data-theme="light"] .task-pill.completed {
+      background: #dcfce7 !important;
+      color: #15803d !important;
+      border-color: #86efac !important;
+    }
+
+    [data-theme="light"] .theory-hint-box {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+
+    [data-theme="light"] .theory-hint-box .section-title {
+      color: #059669 !important;
+    }
+
+    [data-theme="light"] .theory-hint-box code {
+      background: #e2e8f0 !important;
+      color: #b91c1c !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    [data-theme="light"] #taskHintContent {
+      color: #1e293b !important;
+    }
+
+    [data-theme="light"] .hint-method-card {
+      background: #eff6ff !important;
+      border: 1px solid #bfdbfe !important;
+      border-left: 3px solid #2563eb !important;
+      color: #1e3a8a !important;
+    }
+
+    [data-theme="light"] .hint-method-card b {
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .teacher-guide-box {
+      background: #f0fdf4 !important;
+      border: 1px solid #10b981 !important;
+      color: #064e3b !important;
+    }
+
+    [data-theme="light"] .teacher-guide-content,
+    [data-theme="light"] .teacher-guide-content p {
+      color: #064e3b !important;
+    }
+
+    [data-theme="light"] .live-preview-card {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .task-id-badge {
+      background: #ecfdf5 !important;
+      color: #059669 !important;
+    }
+
+
+    /* Theme Toggle Styles for Functions Workout */
+    [data-theme="light"] {
+      --bg-dark: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --border-active: rgba(62, 207, 142, 0.7);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+    }
+    [data-theme="light"] body {
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 50% 0%, rgba(62, 207, 142, 0.08) 0%, transparent 50%);
+      color: var(--text-main);
+    }
+    [data-theme="light"] .supabase-card,
+    [data-theme="light"] .editor-card,
+    [data-theme="light"] .console-card,
+    [data-theme="light"] .pill-badge,
+    [data-theme="light"] .tabs-bar,
+    [data-theme="light"] .tab-btn {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+    [data-theme="light"] .task-pill {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #e2e8f0;
+    }
+    [data-theme="light"] .task-pill.active {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+    [data-theme="light"] .tab-btn.active {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+    [data-theme="light"] .live-preview-card {
+      background: #ffffff;
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+</style>
 </head>
 <body>
 
@@ -840,7 +1204,15 @@
           <p>Модуль 7: Синтаксис, замикання, цикли, масиви, HOF, винятки та DOM Міні-проекти</p>
         </div>
       </div>
-      <div class="header-status-group">
+      <div class="header-actions">
+
+        <button id="themeToggleBtn" class="btn-pill" title="Змінити тему (Світла / Темна)" style="padding:6px 12px; font-size:15px; cursor:pointer;" aria-label="Toggle theme">
+          ☀️
+        </button>
+        <button id="openTheoryHandbookBtn" class="btn-pill" title="Довідник базової теорії (HTML, CSS, DOM)" style="padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer;">
+          📖 Теорія (HTML, CSS, DOM)
+        </button>
+
         <!-- Student Profile Pill Widget -->
         <div class="student-profile-pill" id="headerProfileWidget" title="Натисніть для редагування даних студента">
           <div class="student-avatar" id="headerStudentAvatar">👤</div>
@@ -851,8 +1223,22 @@
           <span style="font-size:12px; opacity:0.6; margin-left:4px;">✏️</span>
         </div>
 
-        <span class="pill-badge pill-badge-supabase">⚡ Supabase Edition</span>
+        <span class="pill-badge pill-badge-supabase">☁️ Cloudflare Edition</span>
         <span class="pill-badge" id="onlineCountText">🟢 1 онлайн</span>
+
+        <!-- Header GitHub Auth -->
+        <button id="headerGithubLoginBtn" class="btn-pill btn-pill-outline" style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; font-size:12.5px; cursor:pointer;" title="Увійти через GitHub для синхронізації прогресу">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>Увійти через GitHub</span>
+        </button>
+
+        <div id="headerGithubUserPill" class="pill-badge" style="display:none; align-items:center; gap:8px; padding:4px 12px; cursor:pointer;" title="Клікніть для виходу з акаунту">
+          <img id="headerGithubAvatar" src="" style="width:20px; height:20px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,0.2);">
+          <span id="headerGithubLogin" style="font-weight:700; font-size:12.5px; color:var(--color-primary, #3ecf8e);">@username</span>
+          <span style="font-size:10px; color:#10b981;" title="Хмарна синхронізація активна">☁️</span>
+        </div>
       </div>
     </header>
 
@@ -894,6 +1280,23 @@
         <!-- Main Editor & Console -->
         <div class="editor-section">
           <div class="editor-card">
+            <!-- Unauthorized Practice Overlay -->
+            <div id="practiceAuthOverlay" class="editor-auth-overlay" style="display:none;">
+              <div class="auth-overlay-card">
+                <div style="font-size:38px; line-height:1; margin-bottom:12px;">🔒</div>
+                <h3 style="font-size:18px; font-weight:700; margin-bottom:8px; color:#fff;">Практика доступна після авторизації</h3>
+                <p style="font-size:13px; color:var(--text-muted); max-width:380px; margin:0 auto 18px auto; line-height:1.5;">
+                  Ви можете вільно читати умову завдання та теоретичний довідник. Щоб писати код у редакторі, запускати тести та зберігати прогрес, увійдіть через GitHub.
+                </p>
+                <button type="button" class="btn-pill btn-pill-primary overlay-github-login-btn" style="padding:10px 22px; font-size:14px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:8px; margin:0 auto;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                  </svg>
+                  Увійти через GitHub для розвʼязання
+                </button>
+              </div>
+            </div>
+
             <div class="editor-header">
               <div class="editor-title-group">
                 <span>📄</span>
@@ -936,7 +1339,7 @@
 
     <!-- TAB 2: FULL THEORY -->
     <div id="tab-theory" class="tab-content" style="display:none; max-width:960px; margin:0 auto;">
-      
+
       <!-- Section 1 -->
       <div class="theory-section">
         <h2>1. Що таке функція у JavaScript?</h2>
@@ -1290,6 +1693,49 @@ window.addEventListener('unhandledrejection', event => {
         <div id="certStudentGreet" style="display:inline-block; background:rgba(62,207,142,0.1); border:1px solid rgba(62,207,142,0.3); border-radius:8px; padding:8px 16px; margin-bottom:20px; font-size:13.5px; color:var(--color-primary); font-weight:600;">
           👤 Студент: <span id="certStudentGreetName">Не вказано</span>
         </div>
+        <!-- Resume Active Exam Banner -->
+        <div id="certResumeBanner" style="display:none; margin-bottom:20px; padding:16px; border-radius:12px; background:rgba(62, 207, 142, 0.1); border:1px solid rgba(62, 207, 142, 0.3); text-align:center;">
+          <div style="font-weight:700; color:var(--color-primary); font-size:15px; margin-bottom:4px;">⚠️ Знайдено незавершений іспит!</div>
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;" id="certResumeDetails">Ви можете продовжити проходження з моменту зупинки.</div>
+          <button class="btn-pill btn-pill-primary" id="certResumeExamBtn" style="padding:10px 24px; font-size:14px;">▶ Продовжити іспит</button>
+        </div>
+
+        <!-- Locked Exam Auth Wall -->
+        <div id="certExamAuthWall" style="display:none; margin: 0 auto 20px auto; max-width: 480px; padding: 22px 20px; border-radius: 12px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); text-align: center;">
+          <div style="font-size:36px; margin-bottom:10px;">🔒</div>
+          <div style="font-size:16px; font-weight:700; color:#fff; margin-bottom:6px;">Сертифікаційний іспит заблоковано</div>
+          <p style="font-size:13px; color:var(--text-muted); margin:0 0 16px 0; line-height:1.5;">
+            Допуск до підсумкового іспиту надається лише після авторизації через GitHub для фіксації авторства результатів та видачі іменного сертифіката.
+          </p>
+          <button type="button" class="btn-pill btn-pill-primary overlay-github-login-btn" style="padding:10px 22px; font-size:14px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            Увійти через GitHub для складання іспиту
+          </button>
+        </div>
+
+        <!-- GitHub Verification Card -->
+        <div id="certGithubAuthCard" style="max-width:440px; margin:0 auto 20px auto; padding:16px 20px; border-radius:12px; background:rgba(0,0,0,0.25); border:1px solid rgba(125,125,125,0.25); text-align:center;">
+          <div id="certGithubUnauthed" style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <div style="font-size:13px; color:var(--text-muted);">Авторизуйтесь через GitHub для іменного сертифіката:</div>
+            <button id="certGithubLoginBtn" class="btn-pill btn-pill-outline" style="display:inline-flex; align-items:center; gap:8px; padding:8px 18px; font-size:13px; cursor:pointer;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              <span>Увійти через GitHub</span>
+            </button>
+          </div>
+          <div id="certGithubAuthed" style="display:none; align-items:center; justify-content:space-between; gap:12px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img id="certGithubAvatar" src="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #10b981;">
+              <div style="text-align:left;">
+                <div id="certGithubName" style="font-weight:700; font-size:13.5px; color:#fff;">Студент</div>
+                <a id="certGithubLink" href="#" target="_blank" style="font-size:12px; color:var(--color-primary); text-decoration:none;">@username</a>
+              </div>
+            </div>
+            <button id="certGithubLogoutBtn" class="btn-pill btn-pill-outline" style="padding:4px 10px; font-size:11.5px; color:var(--text-muted); cursor:pointer;">Змінити</button>
+          </div>
+        </div>
+
         <div>
           <button class="btn-pill btn-pill-primary" id="startCertExamBtn" style="padding:14px 32px; font-size:16px;">
             ⚡ Розпочати іспит (45 хв)
@@ -1304,6 +1750,7 @@ window.addEventListener('unhandledrejection', event => {
             <div style="display:flex; align-items:center; gap:12px;">
               <span style="font-weight:700; color:#fff;">Таймер тесту:</span>
               <span id="certTimerDisplay" class="pill-badge pill-badge-supabase" style="font-family:var(--font-mono); font-size:16px;">45:00</span>
+              <span id="certAutosaveStatus" style="font-size:11.5px; color:var(--color-primary); display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--color-primary);"></span> Збережено</span>
             </div>
             <div id="certQuestionPills" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
             <button class="btn-pill btn-pill-outline" id="finishCertEarlyBtn" style="color:var(--color-rose); border-color:rgba(248,113,113,0.3);">
@@ -1487,25 +1934,88 @@ window.addEventListener('unhandledrejection', event => {
       <div class="mentor-body">
         <!-- Auth Section -->
         <div id="mentorAuthSection">
-          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">Введіть менторський ключ доступу для дешифрування аналітики та відповідей:</p>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">Підтвердьте роль викладача через GitHub, щоб відкрити аналітику:</p>
           <div style="display:flex; gap:8px;">
-            <input type="password" id="mentorKeyInput" placeholder="camp-admin-2026" style="flex:1; padding:10px 14px; border-radius:8px; border:1px solid var(--border-subtle); background:#141414; color:#fff; font-family:inherit;" />
-            <button class="btn-pill btn-pill-primary" id="unlockMentorBtn">Розблокувати</button>
+            <button type="button" id="mentorGithubCheckBtn" class="btn-pill btn-pill-primary">Перевірити доступ через GitHub</button>
+
           </div>
-          <div id="mentorErrorMsg" style="color:var(--color-rose); font-size:12.5px; margin-top:8px; display:none;">Невірний пароль викладача!</div>
+          <div id="mentorErrorMsg" style="color:var(--color-rose); font-size:12.5px; margin-top:8px; display:none;">Потрібен GitHub акаунт викладача.</div>
         </div>
 
         <!-- Dashboard Section (Two Distinct Tabs) -->
         <div id="mentorDashboardSection" style="display:none;">
-          
+          <section style="padding:14px; margin:12px 0; border:1px solid var(--border-subtle); border-radius:10px;">
+            <strong>Рішення ментора</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+              <select id="mentorSolutionTask" aria-label="Завдання для перегляду рішення" style="flex:1; min-width:220px;"></select>
+              <input id="mentorVaultPassword" type="password" autocomplete="current-password" placeholder="Пароль зі сховища" aria-label="Пароль зі сховища ментора">
+              <button type="button" id="mentorShowSolutionBtn" class="btn-pill btn-pill-primary">Показати рішення</button>
+            </div>
+            <p id="mentorSolutionStatus" role="status"></p>
+            <pre id="mentorSolutionCode" style="white-space:pre-wrap; overflow:auto; max-height:320px;"></pre>
+            <p id="mentorSolutionExplanation">Окремі методичні пояснення ще не збережені в зашифрованому каталозі цього модуля.</p>
+          </section>
+
           <!-- Mentor Navigation Tabs -->
           <div class="mentor-tabs-nav">
-            <button class="mentor-tab-btn active" id="mentorTabBtnPractice">📚 Регулярна практика на уроці</button>
+            <button class="mentor-tab-btn active" id="mentorTabBtnMatrix">📊 Зведена матриця (Усі модулі)</button>
+            <button class="mentor-tab-btn" id="mentorTabBtnPractice">📚 Регулярна практика на уроці</button>
             <button class="mentor-tab-btn" id="mentorTabBtnCert">🎓 Результати сертифікації</button>
           </div>
 
+          <!-- TAB 0: GLOBAL STUDENT MATRIX -->
+          <div id="mentorMatrixView" style="display:block;">
+            <div class="mentor-stats-grid">
+              <div class="mentor-stat-card">
+                <div class="mentor-stat-val" id="matrixTotalStudents">0</div>
+                <div class="mentor-stat-label">Студентів у системі</div>
+              </div>
+              <div class="mentor-stat-card">
+                <div class="mentor-stat-val" id="matrixAvgProgress">0%</div>
+                <div class="mentor-stat-label">Середній прогрес платформи</div>
+              </div>
+              <div class="mentor-stat-card">
+                <div class="mentor-stat-val" id="matrixCertifiedCount">0</div>
+                <div class="mentor-stat-label">Отримали сертифікат</div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+              <div style="font-size:13.5px; color:var(--text-muted);">
+                Синхронізація виконання завдань та іспитів у реальному часі через Cloudflare:
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="text" id="filterMatrixInput" placeholder="🔍 Пошук студента..." style="padding:6px 12px; border-radius:18px; border:1px solid var(--border-subtle); background:#141414; color:#fff; font-size:12px; outline:none; width:160px;">
+                <button class="btn-pill btn-pill-outline" id="refreshMatrixBtn" style="padding:6px 16px; font-size:12.5px;">🔄 Оновити</button>
+                <button class="btn-pill btn-pill-outline" id="exportMatrixCsvBtn" style="padding:6px 16px; font-size:12.5px;">
+                  📥 Експорт матриці в CSV
+                </button>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto; background:#121212; border:1px solid var(--border-subtle); border-radius:10px; padding:12px; margin-bottom:20px;">
+              <table class="mentor-table" id="teacherMatrixTable">
+                <thead>
+                  <tr>
+                    <th>Студент</th>
+                    <th>Цикли (Loops)</th>
+                    <th>Масиви (Arrays)</th>
+                    <th>Функції & DOM</th>
+                    <th style="text-align:center;">Загальний прогрес</th>
+                    <th style="text-align:right;">Остання дія</th>
+                  </tr>
+                </thead>
+                <tbody id="teacherMatrixBody">
+                  <tr>
+                    <td colspan="6" style="padding:20px; text-align:center; color:var(--text-dim);">Завантаження матриці...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- TAB A: REGULAR PRACTICE -->
-          <div id="mentorPracticeView">
+          <div id="mentorPracticeView" style="display:none;">
             <div class="mentor-stats-grid">
               <div class="mentor-stat-card">
                 <div class="mentor-stat-val" id="statPracticeTotalStudents">0</div>
@@ -1572,9 +2082,12 @@ window.addEventListener('unhandledrejection', event => {
               <div style="font-size:13.5px; color:var(--text-muted);">
                 Офіційний протокол підсумкових сертифікаційних тестувань:
               </div>
-              <button class="btn-pill btn-pill-outline" id="exportCertCsvBtn" style="padding:6px 16px; font-size:12.5px;">
-                📥 Експорт сертифікації в CSV
-              </button>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-pill btn-pill-outline" id="refreshCertExamRecordsBtn" style="padding:6px 16px; font-size:12.5px;">🔄 Оновити</button>
+                <button class="btn-pill btn-pill-outline" id="exportCertCsvBtn" style="padding:6px 16px; font-size:12.5px;">
+                  📥 Експорт сертифікації в CSV
+                </button>
+              </div>
             </div>
 
             <div style="overflow-x:auto; background:#121212; border:1px solid var(--border-subtle); border-radius:10px; padding:12px;">
@@ -1603,20 +2116,8 @@ window.addEventListener('unhandledrejection', event => {
 
   <script type="module">
     import { MODULES, ALL_TASKS, ENCRYPTED_SOLUTIONS } from './catalog.js';
-
-    // ==========================================
-    // SUPABASE CLIENT SETUP & GITHUB OAUTH
-    // ==========================================
-    const SUPABASE_URL = 'https://djjvceuzbvhfvfdcptwb.supabase.co';
-    const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRqanZjZXV6YnZoZnZmZGNwdHdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1Mzg1OTgsImV4cCI6MjA1NDExNDU5OH0.7YtGzJ66bZlIUXf2n3L1uW7Hk5k5u5U8X7';
-    let supabase = null;
-    try {
-      if (window.supabase) {
-        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
-      }
-    } catch (e) {
-      console.warn('Supabase initialization failed:', e);
-    }
+    import { createCampWorkerAuth } from './src/campWorkerAuth.js';
+    const campAuth = createCampWorkerAuth();
 
     let currentModuleIdx = 1;
     let currentTask = ALL_TASKS[0];
@@ -1626,7 +2127,80 @@ window.addEventListener('unhandledrejection', event => {
     // ==========================================
     // STUDENT PROFILE & GITHUB AUTH SYSTEM
     // ==========================================
+
     let studentProfile = null;
+
+    function getSavedGitHubUser() {
+      try {
+        const raw = localStorage.getItem('camp_github_user');
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    let syncProgressTimer = null;
+    function syncStudentProgressToCloud(moduleKey = 'functions') {
+      const user = getSavedGitHubUser();
+      const studentName = studentProfile ? `${studentProfile.surname || ''} ${studentProfile.name || ''}`.trim() : (user?.name || 'Студент');
+      const githubLogin = user?.login || studentProfile?.github || null;
+      if (!githubLogin && !studentName) return;
+
+      clearTimeout(syncProgressTimer);
+      syncProgressTimer = setTimeout(async () => {
+        try {
+          await campAuth.request('/api/progress-sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              githubLogin: githubLogin,
+              studentName: studentName || 'Студент',
+              avatarUrl: user?.avatar_url || (githubLogin ? `https://github.com/${githubLogin}.png` : null),
+              module: moduleKey,
+              solvedCount: completedTasks.size,
+              totalTasks: ALL_TASKS.length,
+              percent: ALL_TASKS.length ? Math.round((completedTasks.size / ALL_TASKS.length) * 100) : 0
+            })
+          });
+        } catch (_) {}
+      }, 800);
+    }
+
+    function loginWithGitHub() {
+      const currentTab = document.querySelector('.tab-btn.active')?.getAttribute('data-tab') || 'trainer';
+      campAuth.login(currentTab).catch(err => showToast(err.message));
+    }
+
+    function logoutGitHub() {
+      campAuth.logout();
+      localStorage.removeItem('camp_github_user');
+      if (studentProfile) {
+        studentProfile.isVerified = false;
+        studentProfile.github = '';
+        studentProfile.githubAvatar = '';
+        localStorage.setItem('camp_student_profile', JSON.stringify(studentProfile));
+      }
+      showToast('Ви вийшли з GitHub-акаунта.');
+      updateProfileUI();
+    }
+
+    async function checkGitHubCallback() {
+      const result = await campAuth.completeCallback();
+      if (!result) return;
+      if (result.error) { showToast('Помилка авторизації: ' + result.error); return; }
+      const data = result.user;
+      const tabBtn = document.querySelector(`.tab-btn[data-tab="${result.returnTab}"]`);
+      if (tabBtn) tabBtn.click();
+      if (!studentProfile) studentProfile = {};
+      studentProfile.github = data.login;
+      studentProfile.githubAvatar = data.avatarUrl || `https://github.com/${data.login}.png`;
+      studentProfile.isVerified = true;
+      if (!studentProfile.name && data.name) studentProfile.name = data.name;
+      localStorage.setItem('camp_student_profile', JSON.stringify(studentProfile));
+      updateProfileUI();
+      showToast(`✅ Успішно авторизовано як @${data.login}!`);
+      syncStudentProgressToCloud('functions');
+    }
 
     async function initStudentProfile() {
       try {
@@ -1634,28 +2208,37 @@ window.addEventListener('unhandledrejection', event => {
         if (raw) studentProfile = JSON.parse(raw);
       } catch (e) {}
 
-      // Check active Supabase GitHub OAuth session
-      if (supabase) {
-        try {
-          const { data: { session } } = await supabase.auth.getSession();
-          if (session && session.user) {
-            handleOAuthUser(session.user);
+      // Check shared camp_github_user
+      const ghUser = getSavedGitHubUser();
+      if (ghUser && ghUser.login) {
+        if (!studentProfile) studentProfile = {};
+        studentProfile.github = ghUser.login;
+        studentProfile.githubAvatar = ghUser.avatar_url || `https://github.com/${ghUser.login}.png`;
+        studentProfile.isVerified = true;
+        if (!studentProfile.name && ghUser.name) {
+          const parts = ghUser.name.trim().split(/\s+/);
+          if (parts.length >= 2) {
+            studentProfile.surname = studentProfile.surname || parts[0];
+            studentProfile.name = studentProfile.name || parts.slice(1).join(' ');
+          } else {
+            studentProfile.name = ghUser.name;
           }
-
-          supabase.auth.onAuthStateChange((event, session) => {
-            if (session && session.user) {
-              handleOAuthUser(session.user);
-            }
-          });
-        } catch (e) {
-          console.warn('Supabase OAuth check:', e);
         }
       }
 
+      const sessionUser = await campAuth.currentSession();
+      if (sessionUser) {
+        studentProfile = { ...(studentProfile || {}), github: sessionUser.login, githubAvatar: sessionUser.avatarUrl, isVerified: true };
+      } else {
+        studentProfile = { ...(studentProfile || {}), isVerified: false };
+        localStorage.removeItem('camp_github_user');
+      }
+      localStorage.setItem('camp_student_profile', JSON.stringify(studentProfile || {}));
+
       updateProfileUI();
 
-      // If student hasn't entered Surname/Name, prompt them
-      if (!studentProfile || !studentProfile.surname || !studentProfile.name) {
+      // If student hasn't entered Surname/Name, prompt them (only if already verified)
+      if (studentProfile && studentProfile.isVerified && (!studentProfile.surname || !studentProfile.name)) {
         setTimeout(() => openProfileModal(false), 600);
       }
     }
@@ -1699,18 +2282,90 @@ window.addEventListener('unhandledrejection', event => {
       const ghEmail = document.getElementById('ghAuthEmail');
       const inputGithub = document.getElementById('inputGithub');
 
-      if (studentProfile && studentProfile.isVerified) {
+      // Top Header elements
+      const headerLoginBtn = document.getElementById('headerGithubLoginBtn');
+      const headerUserPill = document.getElementById('headerGithubUserPill');
+      const headerAvatar = document.getElementById('headerGithubAvatar');
+      const headerLogin = document.getElementById('headerGithubLogin');
+
+      // Cert elements
+      const certWall = document.getElementById('certExamAuthWall');
+      const certCard = document.getElementById('certGithubAuthCard');
+      const certUnauthed = document.getElementById('certGithubUnauthed');
+      const certAuthed = document.getElementById('certGithubAuthed');
+      const certAvatar = document.getElementById('certGithubAvatar');
+      const certName = document.getElementById('certGithubName');
+      const certLink = document.getElementById('certGithubLink');
+      const startExamBtn = document.getElementById('startCertExamBtn');
+      const certResumeBanner = document.getElementById('certResumeBanner');
+
+      // Practice elements
+      const practiceOverlay = document.getElementById('practiceAuthOverlay');
+      const codeEditorEl = document.getElementById('codeEditor');
+      const runBtnEl = document.getElementById('runTestBtn');
+
+      const ghUser = getSavedGitHubUser();
+      const isAuthed = Boolean((studentProfile && studentProfile.isVerified) || (ghUser && ghUser.login));
+      const activeLogin = ghUser?.login || studentProfile?.github;
+      const activeAvatar = ghUser?.avatar_url || studentProfile?.githubAvatar || (activeLogin ? `https://github.com/${activeLogin}.png` : '');
+
+      if (isAuthed && activeLogin) {
+        if (practiceOverlay) practiceOverlay.style.display = 'none';
+        if (codeEditorEl) codeEditorEl.readOnly = false;
+        if (runBtnEl) {
+          runBtnEl.disabled = false;
+          runBtnEl.style.opacity = '1';
+          runBtnEl.style.cursor = 'pointer';
+        }
+
+        if (headerLoginBtn) headerLoginBtn.style.display = 'none';
+        if (headerUserPill) headerUserPill.style.display = 'inline-flex';
+        if (headerAvatar) headerAvatar.src = activeAvatar;
+        if (headerLogin) headerLogin.textContent = '@' + activeLogin;
+
+        if (certWall) certWall.style.display = 'none';
+        if (certCard) certCard.style.display = 'block';
+        if (certUnauthed) certUnauthed.style.display = 'none';
+        if (certAuthed) certAuthed.style.display = 'flex';
+        if (startExamBtn) startExamBtn.style.display = 'inline-flex';
+        if (certAvatar) certAvatar.src = activeAvatar;
+        if (certName) certName.textContent = studentProfile ? `${studentProfile.surname || ''} ${studentProfile.name || ''}`.trim() || activeLogin : activeLogin;
+        if (certLink) {
+          certLink.textContent = '@' + activeLogin;
+          certLink.href = `https://github.com/${activeLogin}`;
+        }
+
         if (ghLoggedOut) ghLoggedOut.style.display = 'none';
         if (ghLoggedIn) ghLoggedIn.style.display = 'flex';
-        if (ghAvatar) ghAvatar.src = studentProfile.githubAvatar || `https://github.com/${studentProfile.github}.png`;
-        if (ghLogin) ghLogin.textContent = '@' + studentProfile.github;
-        if (ghEmail) ghEmail.textContent = studentProfile.email || 'Верифіковано через GitHub';
+        if (ghAvatar) ghAvatar.src = activeAvatar;
+        if (ghLogin) ghLogin.textContent = '@' + activeLogin;
+        if (ghEmail) ghEmail.textContent = studentProfile?.email || 'Верифіковано через GitHub';
         if (inputGithub) {
-          inputGithub.value = studentProfile.github;
+          inputGithub.value = activeLogin;
           inputGithub.disabled = true;
           inputGithub.title = "Верифіковано через GitHub OAuth (не можна змінювати вручну)";
         }
+
+        syncStudentProgressToCloud('functions');
       } else {
+        if (practiceOverlay) practiceOverlay.style.display = 'flex';
+        if (codeEditorEl) codeEditorEl.readOnly = true;
+        if (runBtnEl) {
+          runBtnEl.disabled = true;
+          runBtnEl.style.opacity = '0.55';
+          runBtnEl.style.cursor = 'not-allowed';
+        }
+
+        if (headerLoginBtn) headerLoginBtn.style.display = 'inline-flex';
+        if (headerUserPill) headerUserPill.style.display = 'none';
+
+        if (certWall) certWall.style.display = 'block';
+        if (certCard) certCard.style.display = 'none';
+        if (certUnauthed) certUnauthed.style.display = 'none';
+        if (certAuthed) certAuthed.style.display = 'none';
+        if (startExamBtn) startExamBtn.style.display = 'none';
+        if (certResumeBanner) certResumeBanner.style.display = 'none';
+
         if (ghLoggedOut) ghLoggedOut.style.display = 'block';
         if (ghLoggedIn) ghLoggedIn.style.display = 'none';
         if (inputGithub) {
@@ -1722,8 +2377,8 @@ window.addEventListener('unhandledrejection', event => {
       if (studentProfile && studentProfile.surname && studentProfile.name) {
         const fullName = `${studentProfile.surname} ${studentProfile.name}`;
         nameEl.textContent = fullName;
-        greetEl.textContent = fullName + (studentProfile.group ? ` (${studentProfile.group})` : '');
-        
+        if (greetEl) greetEl.textContent = fullName + (studentProfile.group ? ` (${studentProfile.group})` : '');
+
         if (studentProfile.github && studentProfile.github.trim()) {
           const gh = studentProfile.github.trim().replace(/^@/, '');
           const badge = studentProfile.isVerified ? ' ✓' : '';
@@ -1739,15 +2394,33 @@ window.addEventListener('unhandledrejection', event => {
         nameEl.textContent = "Вказати студента (Прізвище, Ім'я)";
         githubEl.textContent = '@github';
         avatarEl.textContent = '👤';
-        greetEl.textContent = 'Не вказано (потрібна ідентифікація)';
+        if (greetEl) greetEl.textContent = 'Не вказано (потрібна ідентифікація)';
       }
     }
+
+    document.getElementById('headerGithubLoginBtn')?.addEventListener('click', loginWithGitHub);
+    document.getElementById('headerGithubUserPill')?.addEventListener('click', () => {
+      const u = getSavedGitHubUser() || { login: studentProfile?.github };
+      if (confirm(`Вийти з GitHub-акаунта @${u.login || ''}?`)) {
+        logoutGitHub();
+      }
+    });
+    document.getElementById('certGithubLoginBtn')?.addEventListener('click', loginWithGitHub);
+    document.getElementById('certGithubLogoutBtn')?.addEventListener('click', () => {
+      const u = getSavedGitHubUser() || { login: studentProfile?.github };
+      if (confirm(`Вийти з GitHub-акаунта @${u.login || ''}?`)) {
+        logoutGitHub();
+      }
+    });
+    document.querySelectorAll('.overlay-github-login-btn').forEach(btn => {
+      btn.addEventListener('click', loginWithGitHub);
+    });
 
     function openProfileModal(canCancel = true) {
       const modal = document.getElementById('studentProfileModal');
       const cancelBtn = document.getElementById('cancelProfileBtn');
       const closeBtn = document.getElementById('closeProfileModalBtn');
-      
+
       if (!canCancel) {
         cancelBtn.style.display = 'none';
         closeBtn.style.display = 'none';
@@ -1775,46 +2448,14 @@ window.addEventListener('unhandledrejection', event => {
     document.getElementById('closeProfileModalBtn')?.addEventListener('click', closeProfileModal);
     document.getElementById('cancelProfileBtn')?.addEventListener('click', closeProfileModal);
 
-    document.getElementById('githubLoginBtn')?.addEventListener('click', async () => {
-      if (!supabase) {
-        alert("Клієнт Supabase не ініціалізовано.");
-        return;
-      }
-      try {
-        const redirectUrl = window.location.origin + window.location.pathname;
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: 'github',
-          options: {
-            redirectTo: redirectUrl
-          }
-        });
-        if (error) {
-          alert("Помилка авторизації GitHub:\n" + error.message + "\n\n💡 Переконайтеся, що викладач увімкнув провайдер GitHub у Supabase Dashboard (Authentication ➔ Providers ➔ GitHub).");
-        }
-      } catch (err) {
-        alert("Помилка зв'язку: " + err.message);
-      }
-    });
-
-    document.getElementById('githubLogoutBtn')?.addEventListener('click', async () => {
-      if (supabase) {
-        try { await supabase.auth.signOut(); } catch (e) {}
-      }
-      if (studentProfile) {
-        studentProfile.isVerified = false;
-        delete studentProfile.uid;
-        delete studentProfile.email;
-        delete studentProfile.githubAvatar;
-        localStorage.setItem('camp_student_profile', JSON.stringify(studentProfile));
-      }
-      updateProfileUI();
-    });
+    document.getElementById('githubLoginBtn')?.addEventListener('click', loginWithGitHub);
+    document.getElementById('githubLogoutBtn')?.addEventListener('click', logoutGitHub);
 
     document.getElementById('saveProfileBtn')?.addEventListener('click', () => {
       const surname = document.getElementById('inputSurname').value.trim();
       const name = document.getElementById('inputName').value.trim();
-      const github = (studentProfile && studentProfile.isVerified) 
-        ? studentProfile.github 
+      const github = (studentProfile && studentProfile.isVerified)
+        ? studentProfile.github
         : document.getElementById('inputGithub').value.trim().replace(/^@/, '');
       const group = document.getElementById('inputGroup').value.trim();
       const msg = document.getElementById('profileValidationMsg');
@@ -1950,7 +2591,7 @@ window.addEventListener('unhandledrejection', event => {
       document.getElementById('activeTaskIdBadge').textContent = task.id + ' • ' + task.level;
       document.getElementById('activeTaskTitle').textContent = task.name + ' — ' + task.title;
       document.getElementById('activeTaskGoal').textContent = task.goal;
-      
+
       const reqsList = document.getElementById('activeTaskReqsList');
       if (reqsList) {
         reqsList.innerHTML = task.reqs.map(r => '<li>' + r + '</li>').join('');
@@ -1980,6 +2621,10 @@ window.addEventListener('unhandledrejection', event => {
       }
 
       renderTaskPills();
+
+      const curGh = getSavedGitHubUser();
+      const isAuthed = Boolean((studentProfile && studentProfile.isVerified) || (curGh && curGh.login));
+      editor.readOnly = !isAuthed;
     }
 
     // Prev / Next Navigation
@@ -2045,7 +2690,7 @@ window.addEventListener('unhandledrejection', event => {
             '<div style="font-weight:600; color:' + (pass ? 'var(--color-primary)' : 'var(--color-rose)') + ';">' +
               'Тест ' + (i + 1) + ': ' + escapeHtml(t.expr) +
             '</div>' +
-            (pass 
+            (pass
               ? '<div style="color:var(--text-muted); font-size:12px; margin-top:2px;">Очікувалось: ' + escapeHtml(JSON.stringify(t.expected)) + ' | Отримано: ' + escapeHtml(JSON.stringify(actual)) + '</div>'
               : '<div style="color:#f87171; font-size:12px; margin-top:2px;">' + (errMessage ? 'Помилка виконання: ' + escapeHtml(errMessage) : 'Очікувалось: ' + escapeHtml(JSON.stringify(t.expected)) + ' | Отримано: ' + escapeHtml(JSON.stringify(actual))) + '</div>'
             ) +
@@ -2113,7 +2758,19 @@ window.addEventListener('unhandledrejection', event => {
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function checkUserAuthedForPractice() {
+      const ghUser = getSavedGitHubUser();
+      const isAuthed = Boolean((studentProfile && studentProfile.isVerified) || (ghUser && ghUser.login));
+      if (!isAuthed) {
+        showToast('Для запуску тестів та збереження практики увійдіть через GitHub.');
+        loginWithGitHub();
+        return false;
+      }
+      return true;
+    }
+
     document.getElementById('runTestBtn')?.addEventListener('click', () => {
+      if (!checkUserAuthedForPractice()) return;
       const code = document.getElementById('codeEditor').value;
       userCodes[currentTask.id] = code;
       runTaskTests(currentTask, code);
@@ -2121,6 +2778,7 @@ window.addEventListener('unhandledrejection', event => {
 
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        if (!checkUserAuthedForPractice()) return;
         e.preventDefault();
         const code = document.getElementById('codeEditor').value;
         userCodes[currentTask.id] = code;
@@ -2175,7 +2833,7 @@ window.addEventListener('unhandledrejection', event => {
 
         const task = ALL_TASKS[idx];
         const code = userCodes[task.id] || ('export function ' + task.name + '(' + task.starterParams + ') {\n  ' + task.starterBody + '\n}');
-        
+
         let pass = false;
         try {
           const cleanCode = code
@@ -2208,8 +2866,10 @@ window.addEventListener('unhandledrejection', event => {
     });
 
     // ==========================================
-    // FINAL CERTIFICATION EXAM
+    // FINAL CERTIFICATION EXAM (AUTOSAVE, CRASH-RECOVERY & CLOUD SYNC)
     // ==========================================
+    const ACTIVE_EXAM_STORAGE_KEY = 'camp_active_exam_state_functions';
+
     let certActive = false;
     let certTimer = null;
     let certSecondsRemaining = 45 * 60;
@@ -2221,12 +2881,155 @@ window.addEventListener('unhandledrejection', event => {
 
     const certBlurOverlay = document.getElementById('certBlurOverlay');
 
+    // --- Autosave & Session Recovery Engine ---
+    function saveActiveExamState() {
+      if (!certActive || !certExamTasks || certExamTasks.length === 0) return;
+      const editor = document.getElementById('certCodeEditor');
+      const curTask = certExamTasks[certCurrentTaskIdx];
+      if (editor && curTask) {
+        userCodes['cert_' + curTask.id] = editor.value;
+      }
+      if (certTaskStartTime > 0 && curTask) {
+        const elapsed = Math.round((Date.now() - certTaskStartTime) / 1000);
+        certTaskTimes[curTask.id] = (certTaskTimes[curTask.id] || 0) + elapsed;
+        certTaskStartTime = Date.now();
+      }
+      const state = {
+        active: true,
+        taskIds: certExamTasks.map(t => t.id),
+        currentIdx: certCurrentTaskIdx,
+        userCodes: userCodes,
+        taskTimes: certTaskTimes,
+        infractions: certInfractionsCount,
+        secondsRemaining: certSecondsRemaining,
+        studentProfile: studentProfile,
+        savedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(ACTIVE_EXAM_STORAGE_KEY, JSON.stringify(state));
+        updateAutosaveStatusBadge();
+      } catch (e) {
+        console.warn('Exam autosave failed:', e);
+      }
+    }
+
+    function clearActiveExamState() {
+      try {
+        localStorage.removeItem(ACTIVE_EXAM_STORAGE_KEY);
+      } catch (_) {}
+      updateResumeBannerUI();
+    }
+
+    function updateAutosaveStatusBadge() {
+      const badge = document.getElementById('certAutosaveStatus');
+      if (badge) {
+        badge.innerHTML = '<span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--color-primary);"></span> Збережено';
+      }
+    }
+
+    function getSavedActiveExam() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_EXAM_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.active && Array.isArray(parsed.taskIds) && parsed.taskIds.length === 10) {
+          return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function updateResumeBannerUI() {
+      const banner = document.getElementById('certResumeBanner');
+      const details = document.getElementById('certResumeDetails');
+      if (!banner) return;
+      const ghUser = getSavedGitHubUser();
+      const isAuthed = Boolean((studentProfile && studentProfile.isVerified) || (ghUser && ghUser.login));
+      if (!isAuthed) {
+        banner.style.display = 'none';
+        return;
+      }
+      const saved = getSavedActiveExam();
+      if (!saved) {
+        banner.style.display = 'none';
+        return;
+      }
+      const elapsedSeconds = Math.floor((Date.now() - (saved.savedAt || Date.now())) / 1000);
+      const remaining = Math.max(0, (saved.secondsRemaining !== undefined ? saved.secondsRemaining : 3600) - elapsedSeconds);
+      if (remaining <= 0) {
+        banner.style.display = 'none';
+        clearActiveExamState();
+        return;
+      }
+      if (details) {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        details.innerHTML = `Збережено: <b>10 завдань</b> у процесі. Залишок часу: <b>${mins} хв ${secs} с</b>.`;
+      }
+      banner.style.display = 'block';
+    }
+
+    function restoreSavedExam(saved) {
+      if (!saved) return false;
+      const elapsedSeconds = Math.floor((Date.now() - (saved.savedAt || Date.now())) / 1000);
+      const remaining = Math.max(0, (saved.secondsRemaining !== undefined ? saved.secondsRemaining : 3600) - elapsedSeconds);
+      if (remaining <= 0) {
+        clearActiveExamState();
+        alert('⚠️ Час попередньої сесії іспиту вичерпано.');
+        return false;
+      }
+
+      const tasks = [];
+      for (const id of saved.taskIds) {
+        const found = ALL_TASKS.find(t => t.id === id);
+        if (!found) {
+          clearActiveExamState();
+          return false;
+        }
+        tasks.push(found);
+      }
+
+      certExamTasks = tasks;
+      certCurrentTaskIdx = Math.max(0, Math.min(saved.currentIdx || 0, certExamTasks.length - 1));
+      if (saved.userCodes) {
+        Object.assign(userCodes, saved.userCodes);
+      }
+      certTaskTimes = saved.taskTimes || {};
+      certInfractionsCount = saved.infractions || 0;
+      certSecondsRemaining = remaining;
+      certTaskStartTime = Date.now();
+      certActive = true;
+
+      document.getElementById('certWelcomeBox').style.display = 'none';
+      document.getElementById('certResultsBox').style.display = 'none';
+      document.getElementById('certActiveBox').style.display = 'block';
+
+      startCertTimer();
+      renderCertQuestionPills();
+      loadCertTask(certCurrentTaskIdx);
+      return true;
+    }
+
+    document.getElementById('certResumeExamBtn')?.addEventListener('click', () => {
+      const saved = getSavedActiveExam();
+      if (saved) restoreSavedExam(saved);
+    });
+
+    // Accidental exit protection
+    window.addEventListener('beforeunload', (e) => {
+      if (certActive) {
+        saveActiveExamState();
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     function triggerExamBlur(reasonText) {
       if (!certActive) return;
       certInfractionsCount++;
       const notice = document.getElementById('certInfractionNotice');
       if (notice) {
-        notice.textContent = reasonText 
+        notice.textContent = reasonText
           ? `${reasonText} (Зафіксовано порушень: ${certInfractionsCount})`
           : `Увага: втрату фокусу вікна зафіксовано античитом (${certInfractionsCount} разів). Усі перемикання записуються у звіт викладача.`;
       }
@@ -2283,6 +3086,18 @@ window.addEventListener('unhandledrejection', event => {
           e.preventDefault();
         }
       });
+
+      // Realtime debounced autosave on typing (250ms)
+      let certEditorInputTimeout = null;
+      certCodeEditorEl.addEventListener('input', () => {
+        if (certActive && certExamTasks[certCurrentTaskIdx]) {
+          userCodes['cert_' + certExamTasks[certCurrentTaskIdx].id] = certCodeEditorEl.value;
+          clearTimeout(certEditorInputTimeout);
+          certEditorInputTimeout = setTimeout(() => {
+            saveActiveExamState();
+          }, 250);
+        }
+      });
     }
 
     // 5. Global Hotkeys Lock (Ctrl+V / Cmd+V, Ctrl+C / Cmd+C) during exam
@@ -2307,12 +3122,29 @@ window.addEventListener('unhandledrejection', event => {
       }
     });
 
-
     document.getElementById('startCertExamBtn')?.addEventListener('click', () => {
+      const ghUser = getSavedGitHubUser();
+      const isAuthed = Boolean((studentProfile && studentProfile.isVerified) || (ghUser && ghUser.login));
+      if (!isAuthed) {
+        showToast('Для складання сертифікаційного іспиту необхідно авторизуватися через GitHub.');
+        loginWithGitHub();
+        return;
+      }
+
       if (!studentProfile || !studentProfile.surname || !studentProfile.name) {
         alert("Будь ласка, вкажіть ваше Прізвище та Ім'я перед початком іспиту!");
         openProfileModal(false);
         return;
+      }
+
+      const saved = getSavedActiveExam();
+      if (saved) {
+        const proceed = confirm('Знайдено збережену попередню сесію іспиту. Бажаєте скинути її та розпочати новий іспит на 10 завдань?');
+        if (!proceed) {
+          restoreSavedExam(saved);
+          return;
+        }
+        clearActiveExamState();
       }
 
       document.getElementById('certWelcomeBox').style.display = 'none';
@@ -2344,6 +3176,7 @@ window.addEventListener('unhandledrejection', event => {
       startCertTimer();
       renderCertQuestionPills();
       loadCertTask(0);
+      saveActiveExamState();
     });
 
     function startCertTimer() {
@@ -2354,6 +3187,9 @@ window.addEventListener('unhandledrejection', event => {
         if (certBlurOverlay.style.display === 'flex') return;
 
         certSecondsRemaining--;
+        if (certSecondsRemaining % 5 === 0) {
+          saveActiveExamState();
+        }
         const m = Math.floor(certSecondsRemaining / 60);
         const s = certSecondsRemaining % 60;
         display.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
@@ -2380,10 +3216,12 @@ window.addEventListener('unhandledrejection', event => {
     }
 
     function recordCertTaskTime() {
-      const elapsed = Math.round((Date.now() - certTaskStartTime) / 1000);
-      const taskId = certExamTasks[certCurrentTaskIdx].id;
-      certTaskTimes[taskId] = (certTaskTimes[taskId] || 0) + elapsed;
-      certTaskStartTime = Date.now();
+      if (certTaskStartTime > 0 && certExamTasks[certCurrentTaskIdx]) {
+        const elapsed = Math.round((Date.now() - certTaskStartTime) / 1000);
+        const taskId = certExamTasks[certCurrentTaskIdx].id;
+        certTaskTimes[taskId] = (certTaskTimes[taskId] || 0) + elapsed;
+        certTaskStartTime = Date.now();
+      }
     }
 
     function loadCertTask(idx) {
@@ -2401,6 +3239,7 @@ window.addEventListener('unhandledrejection', event => {
       editor.value = userCodes['cert_' + task.id] || ('function ' + task.name + '(' + task.starterParams + ') {\n  ' + task.starterBody + '\n}');
       document.getElementById('certTestStatus').textContent = 'Очікує перевірки';
       document.getElementById('certConsoleBody').innerHTML = '';
+      saveActiveExamState();
     }
 
     document.getElementById('certPrevBtn')?.addEventListener('click', () => {
@@ -2459,12 +3298,14 @@ window.addEventListener('unhandledrejection', event => {
         statusBadge.style.color = 'var(--color-rose)';
         consoleBody.innerHTML = '<div style="color:var(--color-rose);">' + err.message + '</div>';
       }
+      saveActiveExamState();
     });
 
     function finishCertExam() {
       recordCertTaskTime();
       certActive = false;
       clearInterval(certTimer);
+      clearActiveExamState();
 
       const container = document.querySelector('.app-container');
       if (container) container.style.filter = 'none';
@@ -2516,18 +3357,29 @@ window.addEventListener('unhandledrejection', event => {
       document.getElementById('certTotalScoreBadge').textContent = 'Бал: ' + solvedCount + ' / 10 (' + (solvedCount * 10) + '%)';
       document.getElementById('certTotalTimeBadge').textContent = 'Час: ' + String(totalMM).padStart(2, '0') + ':' + String(totalSS).padStart(2, '0');
 
-      // Save cert log
-      saveCertificationRecord({
+      // Save cert log locally & Cloudflare
+      const record = {
+        id: 'EXAM-FN-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        timestamp: Date.now(),
         student: studentProfile,
+        studentName: studentProfile ? `${studentProfile.surname} ${studentProfile.name}` : 'Студент',
+        githubLogin: studentProfile?.github || null,
+        courseTitle: 'Функції та DOM у JavaScript',
         score: solvedCount,
+        passedCount: solvedCount,
         total: 10,
+        totalTasks: 10,
         pct: solvedCount * 10,
+        percent: solvedCount * 10,
+        isCertified: solvedCount >= 8,
         durationSec: totalSec,
+        totalElapsedSeconds: totalSec,
         durationFormatted: String(totalMM).padStart(2, '0') + ':' + String(totalSS).padStart(2, '0'),
         infractions: certInfractionsCount,
         taskTimes: certTaskTimes,
         date: new Date().toISOString()
-      });
+      };
+      saveCertificationRecord(record);
     }
 
     document.getElementById('certRetryExamBtn')?.addEventListener('click', () => {
@@ -2565,6 +3417,7 @@ window.addEventListener('unhandledrejection', event => {
 
       localStorage.setItem(key, JSON.stringify(stats));
       broadcastPracticeUpdate();
+      syncStudentProgressToCloud('functions');
     }
 
     function saveCertificationRecord(record) {
@@ -2577,6 +3430,13 @@ window.addEventListener('unhandledrejection', event => {
 
       list.unshift(record);
       localStorage.setItem(key, JSON.stringify(list));
+
+      // Push to Cloudflare Worker KV
+      campAuth.request('/api/exam-submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record)
+      }).catch(err => console.warn('Cloud exam submit failed:', err));
 
       if (window.campRealtimePresence) {
         try {
@@ -2606,39 +3466,32 @@ window.addEventListener('unhandledrejection', event => {
       }
     }
 
-    // Supabase Realtime Setup
-    try {
-      if (supabase) {
-        const room = supabase.channel('functions_workout_presence', {
-          config: { presence: { key: 'user_' + Math.random().toString(36).substring(7) } }
-        });
-        window.campRealtimePresence = room;
+    // Live Online Presence via Cloudflare Worker
+    (function initOnlinePresenceTracker() {
+      const badgeText = document.getElementById('onlineCountText');
+      if (!badgeText) return;
 
-      room.on('presence', { event: 'sync' }, () => {
-        const state = room.presenceState();
-        const count = Math.max(1, Object.keys(state).length);
-        document.getElementById('onlineCountText').textContent = '🟢 ' + count + ' онлайн';
-      });
-
-      room.on('broadcast', { event: 'practice_progress' }, ({ payload }) => {
-        if (!payload || !payload.student) return;
-        saveRemotePracticeUpdate(payload);
-      });
-
-      room.on('broadcast', { event: 'cert_submitted' }, ({ payload }) => {
-        if (!payload || !payload.student) return;
-        saveRemoteCertUpdate(payload);
-      });
-
-      room.subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await room.track({ online_at: new Date().toISOString() });
-        }
-      });
+      let visitorId = sessionStorage.getItem('camp_visitor_id');
+      if (!visitorId) {
+        visitorId = 'vis_' + Math.random().toString(36).substring(2, 10);
+        sessionStorage.setItem('camp_visitor_id', visitorId);
       }
-    } catch (e) {
-      document.getElementById('onlineCountText').textContent = '🟢 1 онлайн';
-    }
+
+      const pingWorker = async () => {
+        try {
+          const res = await campAuth.ping();
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data.online === 'number') {
+              badgeText.textContent = `🟢 ${Math.max(1, data.online)} онлайн`;
+            }
+          }
+        } catch (_) {}
+      };
+
+      pingWorker();
+      setInterval(pingWorker, 25000);
+    })();
 
     function saveRemotePracticeUpdate(data) {
       const key = 'camp_practice_stats_local';
@@ -2675,33 +3528,297 @@ window.addEventListener('unhandledrejection', event => {
       document.getElementById('mentorModal').style.display = 'none';
     });
 
-    document.getElementById('unlockMentorBtn')?.addEventListener('click', () => {
-      const pass = document.getElementById('mentorKeyInput').value;
-      if (pass === 'camp-admin-2026') {
-        document.getElementById('mentorAuthSection').style.display = 'none';
-        document.getElementById('mentorDashboardSection').style.display = 'block';
-        renderMentorPracticeDashboard();
-        renderMentorCertDashboard();
-      } else {
-        document.getElementById('mentorErrorMsg').style.display = 'block';
+    async function decryptMentorFunctionSolution(taskId, password) {
+      const payload = ENCRYPTED_SOLUTIONS?.[taskId];
+      if (!payload) throw new Error('Для завдання немає зашифрованого рішення.');
+      const [ivHex, tagHex, dataHex] = payload.split(':');
+      const bytes = hex => new Uint8Array((hex.match(/.{1,2}/g) || []).map(part => parseInt(part, 16)));
+      const iv = bytes(ivHex);
+      const tag = bytes(tagHex);
+      const data = bytes(dataHex);
+      const combined = new Uint8Array(data.length + tag.length);
+      combined.set(data);
+      combined.set(tag, data.length);
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: new TextEncoder().encode('camp_salt_2026_secure'), iterations: 100000, hash: 'SHA-256' },
+        material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, combined));
+    }
+
+    const mentorTaskSelect = document.getElementById('mentorSolutionTask');
+    if (mentorTaskSelect) {
+      for (const task of ALL_TASKS) {
+        const option = document.createElement('option');
+        option.value = task.id;
+        option.textContent = task.id + ' — ' + task.name;
+        mentorTaskSelect.appendChild(option);
+      }
+    }
+    document.getElementById('mentorShowSolutionBtn')?.addEventListener('click', async () => {
+      const status = document.getElementById('mentorSolutionStatus');
+      const output = document.getElementById('mentorSolutionCode');
+      output.textContent = '';
+      if (!(await campAuth.confirmTeacher())) {
+        status.textContent = 'Підтвердіть вхід через GitHub акаунт викладача.';
+        return;
+      }
+      try {
+        const password = document.getElementById('mentorVaultPassword').value;
+        output.textContent = await decryptMentorFunctionSolution(mentorTaskSelect.value, password);
+        status.textContent = 'Зашифроване рішення розшифровано для цієї сесії.';
+      } catch {
+        status.textContent = 'Не вдалося розшифрувати рішення. Перевірте пароль зі сховища.';
       }
     });
 
+    document.getElementById('mentorGithubCheckBtn')?.addEventListener('click', async () => {
+      if (!campAuth.hasSession()) { loginWithGitHub(); return; }
+      const allowed = await campAuth.confirmTeacher();
+      if (!allowed) { document.getElementById('mentorErrorMsg').style.display = 'block'; return; }
+      document.getElementById('mentorAuthSection').style.display = 'none';
+      document.getElementById('mentorDashboardSection').style.display = 'block';
+      renderTeacherMatrix();
+      renderMentorPracticeDashboard();
+      renderMentorCertDashboard();
+    });
+
     // Toggle Mentor Tabs
+    document.getElementById('mentorTabBtnMatrix')?.addEventListener('click', () => {
+      document.getElementById('mentorTabBtnMatrix').classList.add('active');
+      document.getElementById('mentorTabBtnPractice').classList.remove('active');
+      document.getElementById('mentorTabBtnCert').classList.remove('active');
+      document.getElementById('mentorMatrixView').style.display = 'block';
+      document.getElementById('mentorPracticeView').style.display = 'none';
+      document.getElementById('mentorCertView').style.display = 'none';
+      renderTeacherMatrix();
+    });
+
     document.getElementById('mentorTabBtnPractice')?.addEventListener('click', () => {
       document.getElementById('mentorTabBtnPractice').classList.add('active');
+      document.getElementById('mentorTabBtnMatrix').classList.remove('active');
       document.getElementById('mentorTabBtnCert').classList.remove('active');
       document.getElementById('mentorPracticeView').style.display = 'block';
+      document.getElementById('mentorMatrixView').style.display = 'none';
       document.getElementById('mentorCertView').style.display = 'none';
       renderMentorPracticeDashboard();
     });
 
     document.getElementById('mentorTabBtnCert')?.addEventListener('click', () => {
       document.getElementById('mentorTabBtnCert').classList.add('active');
+      document.getElementById('mentorTabBtnMatrix').classList.remove('active');
       document.getElementById('mentorTabBtnPractice').classList.remove('active');
       document.getElementById('mentorCertView').style.display = 'block';
+      document.getElementById('mentorMatrixView').style.display = 'none';
       document.getElementById('mentorPracticeView').style.display = 'none';
       renderMentorCertDashboard();
+    });
+
+    // ==========================================
+    // TAB 0: GLOBAL STUDENT MATRIX
+    // ==========================================
+    let cachedMatrixStudents = [];
+
+    async function renderTeacherMatrix() {
+      const tbody = document.getElementById('teacherMatrixBody');
+      if (!tbody) return;
+
+      if (cachedMatrixStudents.length > 0) {
+        renderMatrixToTable(cachedMatrixStudents);
+      }
+
+      try {
+        const res = await campAuth.request('/api/progress-matrix');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.students)) {
+            cachedMatrixStudents = data.students;
+            renderMatrixToTable(data.students);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load student matrix:', err);
+      }
+    }
+
+    function renderMatrixToTable(students) {
+      const tbody = document.getElementById('teacherMatrixBody');
+      if (!tbody) return;
+
+      const filterQuery = (document.getElementById('filterMatrixInput')?.value || '').trim().toLowerCase();
+      const filtered = filterQuery
+        ? students.filter(s => (s.studentName || '').toLowerCase().includes(filterQuery) || (s.githubLogin || '').toLowerCase().includes(filterQuery))
+        : students;
+
+      // Update Metric Cards
+      const totalStudentsEl = document.getElementById('matrixTotalStudents');
+      if (totalStudentsEl) totalStudentsEl.textContent = students.length;
+
+      let certifiedCount = 0;
+      let totalPercentsSum = 0;
+      let studentsWithData = 0;
+
+      students.forEach(s => {
+        const loopsPct = s.modules?.loops?.percent || 0;
+        const arrPct = s.modules?.arrays?.percent || 0;
+        const fnPct = s.modules?.functions?.percent || 0;
+        const avg = Math.round((loopsPct + arrPct + fnPct) / 3);
+        totalPercentsSum += avg;
+        if (loopsPct > 0 || arrPct > 0 || fnPct > 0) studentsWithData++;
+
+        if (s.exams?.loops?.isCertified || s.exams?.arrays?.isCertified || s.exams?.functions?.isCertified) {
+          certifiedCount++;
+        }
+      });
+
+      const platformAvg = studentsWithData ? Math.round(totalPercentsSum / studentsWithData) : 0;
+      const avgProgEl = document.getElementById('matrixAvgProgress');
+      if (avgProgEl) avgProgEl.textContent = `${platformAvg}%`;
+      const certCountEl = document.getElementById('matrixCertifiedCount');
+      if (certCountEl) certCountEl.textContent = certifiedCount;
+
+      if (!filtered || filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:24px; text-align:center; color:#9ba1b0;">Студентів не знайдено.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+
+      filtered.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid rgba(125,125,125,0.15)';
+
+        const formatModuleCell = (modData, examData) => {
+          if (!modData && !examData) {
+            return '<span style="color:#64748b; font-size:11.5px;">Немає даних</span>';
+          }
+          const solved = modData ? `${modData.solved}/${modData.total || '?'}` : '0';
+          const pct = modData ? (modData.percent || 0) : 0;
+          let examTag = '';
+          if (examData) {
+            const isCert = examData.isCertified || (examData.score >= 8);
+            const color = isCert ? '#10b981' : '#ef4444';
+            examTag = `<div style="font-size:10.5px; margin-top:3px; color:${color}; font-weight:700;">${isCert ? '🟢' : '🔴'} Іспит: ${examData.score}/${examData.total || 10}</div>`;
+          } else {
+            examTag = '<div style="font-size:10.5px; margin-top:3px; color:#64748b;">⏳ Іспит не складався</div>';
+          }
+
+          return `
+            <div>
+              <div style="font-weight:700; color:var(--ink, #fff); font-size:12px;">${solved} <span style="font-weight:normal; color:#9ba1b0;">(${pct}%)</span></div>
+              <div style="height:4px; width:90px; background:rgba(125,125,125,0.15); border-radius:9999px; overflow:hidden; margin-top:3px;">
+                <div style="height:100%; width:${Math.min(100, pct)}%; background:var(--color-primary, #6366f1);"></div>
+              </div>
+              ${examTag}
+            </div>
+          `;
+        };
+
+        const loopsCell = formatModuleCell(s.modules?.loops, s.exams?.loops);
+        const arraysCell = formatModuleCell(s.modules?.arrays, s.exams?.arrays);
+        const funcsCell = formatModuleCell(s.modules?.functions, s.exams?.functions);
+
+        const lPct = s.modules?.loops?.percent || 0;
+        const aPct = s.modules?.arrays?.percent || 0;
+        const fPct = s.modules?.functions?.percent || 0;
+        const overallPct = Math.round((lPct + aPct + fPct) / 3);
+
+        const lastActiveStr = s.lastActive
+          ? new Date(s.lastActive).toLocaleDateString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : '—';
+
+        const avatarImg = s.avatarUrl
+          ? `<img src="${s.avatarUrl}" style="width:28px; height:28px; border-radius:50%; object-fit:cover; border:1px solid rgba(125,125,125,0.2);">`
+          : '<div style="width:28px; height:28px; border-radius:50%; background:rgba(125,125,125,0.15); display:flex; align-items:center; justify-content:center; font-size:12px;">👤</div>';
+
+        const ghLink = s.githubLogin
+          ? `<a href="https://github.com/${s.githubLogin}" target="_blank" style="color:var(--color-primary, #6366f1); text-decoration:none; font-size:11.5px; display:block;">@${s.githubLogin}</a>`
+          : '<span style="color:#64748b; font-size:11px;">(без GitHub)</span>';
+
+        tr.innerHTML = `
+          <td style="padding:10px 8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${avatarImg}
+              <div>
+                <div style="font-weight:700; color:var(--ink, #fff);">${escapeHtml(s.studentName || 'Студент')}</div>
+                ${ghLink}
+              </div>
+            </div>
+          </td>
+          <td style="padding:10px 8px;">${loopsCell}</td>
+          <td style="padding:10px 8px;">${arraysCell}</td>
+          <td style="padding:10px 8px;">${funcsCell}</td>
+          <td style="padding:10px 8px; text-align:center;">
+            <div style="font-size:14px; font-weight:800; color:var(--color-primary, #6366f1);">${overallPct}%</div>
+            <div style="font-size:10px; color:#9ba1b0;">середній бал</div>
+          </td>
+          <td style="padding:10px 8px; text-align:right; font-size:11.5px; color:#9ba1b0;">${lastActiveStr}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('filterMatrixInput')?.addEventListener('input', () => {
+      renderMatrixToTable(cachedMatrixStudents);
+    });
+
+    document.getElementById('refreshMatrixBtn')?.addEventListener('click', () => {
+      renderTeacherMatrix();
+    });
+
+    document.getElementById('exportMatrixCsvBtn')?.addEventListener('click', () => {
+      if (!cachedMatrixStudents || cachedMatrixStudents.length === 0) {
+        showToast('Матриця порожня або ще не завантажена');
+        return;
+      }
+
+      const rows = [
+        ['Студент', 'GitHub', 'Цикли_Вирішено', 'Цикли_%', 'Цикли_Іспит', 'Масиви_Вирішено', 'Масиви_%', 'Масиви_Іспит', 'Функції_Вирішено', 'Функції_%', 'Функції_Іспит', 'Загальний_%', 'Остання_активність']
+      ];
+
+      cachedMatrixStudents.forEach(s => {
+        const lMod = s.modules?.loops;
+        const aMod = s.modules?.arrays;
+        const fMod = s.modules?.functions;
+
+        const lExam = s.exams?.loops;
+        const aExam = s.exams?.arrays;
+        const fExam = s.exams?.functions;
+
+        const lPct = lMod?.percent || 0;
+        const aPct = aMod?.percent || 0;
+        const fPct = fMod?.percent || 0;
+        const overall = Math.round((lPct + aPct + fPct) / 3);
+
+        rows.push([
+          s.studentName || '',
+          s.githubLogin ? `@${s.githubLogin}` : '',
+          lMod ? `${lMod.solved}/${lMod.total}` : '0',
+          `${lPct}%`,
+          lExam ? `${lExam.score}/${lExam.total} (${lExam.isCertified ? 'Сертифіковано' : 'Не складено'})` : 'Не складався',
+          aMod ? `${aMod.solved}/${aMod.total}` : '0',
+          `${aPct}%`,
+          aExam ? `${aExam.score}/${aExam.total} (${aExam.isCertified ? 'Сертифіковано' : 'Не складено'})` : 'Не складався',
+          fMod ? `${fMod.solved}/${fMod.total}` : '0',
+          `${fPct}%`,
+          fExam ? `${fExam.score}/${fExam.total} (${fExam.isCertified ? 'Сертифіковано' : 'Не складено'})` : 'Не складався',
+          `${overall}%`,
+          s.lastActive || ''
+        ]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(f => '"' + String(f).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `frontend_camp_matrix_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     });
 
     // Render TAB 1: Practice Dashboard
@@ -2726,7 +3843,7 @@ window.addEventListener('unhandledrejection', event => {
 
       const students = Object.values(stats);
       document.getElementById('statPracticeTotalStudents').textContent = students.length;
-      
+
       let totalSolvedAll = 0;
       students.forEach(s => totalSolvedAll += (s.solvedTaskIds || []).length);
       document.getElementById('statPracticeTotalSolved').textContent = totalSolvedAll;
@@ -2754,10 +3871,10 @@ window.addEventListener('unhandledrejection', event => {
         const p4 = solved.filter(id => id.startsWith('4.')).length;
         const p5 = solved.filter(id => id.startsWith('5.')).length;
 
-        const verifiedTag = s.student.isVerified 
-          ? ' <span style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-size:10px; font-weight:700; padding:1px 5px; border-radius:9999px;">✓ GitHub</span>' 
+        const verifiedTag = s.student.isVerified
+          ? ' <span style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-size:10px; font-weight:700; padding:1px 5px; border-radius:9999px;">✓ GitHub</span>'
           : '';
-        const ghLink = s.student.github 
+        const ghLink = s.student.github
           ? `<a href="https://github.com/${s.student.github}" target="_blank" style="color:var(--color-primary); text-decoration:none;">@${s.student.github}</a>${verifiedTag}`
           : '<span style="color:var(--text-dim);">-</span>';
 
@@ -2784,13 +3901,54 @@ window.addEventListener('unhandledrejection', event => {
     }
 
     // Render TAB 2: Certification Dashboard
-    function renderMentorCertDashboard() {
-      let list = [];
+    let cachedMentorCertRecords = [];
+
+    async function renderMentorCertDashboard() {
+      let localList = [];
       try {
         const raw = localStorage.getItem('camp_cert_stats_local');
-        if (raw) list = JSON.parse(raw);
+        if (raw) localList = JSON.parse(raw);
       } catch (e) {}
 
+      // Fast render local records first
+      if (localList.length > 0 && cachedMentorCertRecords.length === 0) {
+        renderCertRecordsToUI(localList);
+      }
+
+      // Fetch centralized records from Cloudflare Worker
+      try {
+        const res = await campAuth.request('/api/exam-records');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.records) && data.records.length > 0) {
+            const map = new Map();
+            data.records.forEach(r => {
+              if (r) {
+                const key = r.id || `${r.studentName || r.githubLogin}_${r.timestamp || r.date}`;
+                map.set(key, r);
+              }
+            });
+            localList.forEach(r => {
+              if (r) {
+                const key = r.id || `${r.studentName || r.githubLogin}_${r.timestamp || r.date}`;
+                map.set(key, r);
+              }
+            });
+            const merged = Array.from(map.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            cachedMentorCertRecords = merged;
+            renderCertRecordsToUI(merged);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not fetch cloud cert records:', err);
+      }
+
+      cachedMentorCertRecords = localList;
+      renderCertRecordsToUI(localList);
+    }
+
+    function renderCertRecordsToUI(list) {
       document.getElementById('statCertAttempts').textContent = list.length;
 
       let totalScore = 0;
@@ -2799,7 +3957,7 @@ window.addEventListener('unhandledrejection', event => {
 
       list.forEach(item => {
         totalScore += (item.score || 0);
-        totalSec += (item.durationSec || 0);
+        totalSec += (item.durationSec || item.totalElapsedSeconds || 0);
         totalInf += (item.infractions || 0);
       });
 
@@ -2814,6 +3972,7 @@ window.addEventListener('unhandledrejection', event => {
       document.getElementById('statCertInfractions').textContent = totalInf;
 
       const tbody = document.getElementById('mentorCertTableBody');
+      if (!tbody) return;
       tbody.innerHTML = '';
 
       if (list.length === 0) {
@@ -2822,41 +3981,49 @@ window.addEventListener('unhandledrejection', event => {
       }
 
       list.forEach(item => {
-        const passed = item.score >= 8;
+        const passed = (item.score || 0) >= 8;
         const dateStr = item.date ? new Date(item.date).toLocaleDateString([], { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '-';
-        const certVerifiedTag = item.student?.isVerified 
-          ? ' <span style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-size:10px; font-weight:700; padding:1px 5px; border-radius:9999px;">✓ GitHub</span>' 
+        const certVerifiedTag = item.student?.isVerified
+          ? ' <span style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-size:10px; font-weight:700; padding:1px 5px; border-radius:9999px;">✓ GitHub</span>'
           : '';
-        const gh = item.student?.github 
-          ? `<a href="https://github.com/${item.student.github}" target="_blank" style="color:var(--color-primary); text-decoration:none;">@${item.student.github}</a>${certVerifiedTag}` 
+        const ghUser = item.student?.github || item.githubLogin;
+        const gh = ghUser
+          ? `<a href="https://github.com/${ghUser}" target="_blank" style="color:var(--color-primary); text-decoration:none;">@${ghUser}</a>${certVerifiedTag}`
           : '-';
+        const stName = item.student?.surname ? `${escapeHtml(item.student.surname)} ${escapeHtml(item.student.name)}` : escapeHtml(item.studentName || 'Студент');
+        const stGroup = item.student?.group || 'Загальна';
+        const courseBadge = item.courseTitle ? `<span style="display:block; font-size:10px; color:var(--text-dim);">${escapeHtml(item.courseTitle)}</span>` : '';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td style="font-weight:700; color:#fff;">${escapeHtml(item.student?.surname || 'Невідомий')} ${escapeHtml(item.student?.name || 'Студент')}</td>
+          <td style="font-weight:700; color:#fff;">${stName}${courseBadge}</td>
           <td>${gh}</td>
-          <td><span class="pill-badge" style="padding:2px 8px; font-size:11px;">${escapeHtml(item.student?.group || 'Загальна')}</span></td>
+          <td><span class="pill-badge" style="padding:2px 8px; font-size:11px;">${escapeHtml(stGroup)}</span></td>
           <td style="color:var(--text-dim); font-size:12px;">${dateStr}</td>
-          <td style="font-weight:700; color:${passed ? 'var(--color-primary)' : 'var(--color-rose)'};">${item.score} / 10 (${item.pct}%)</td>
+          <td style="font-weight:700; color:${passed ? 'var(--color-primary)' : 'var(--color-rose)'};">${item.score || 0} / 10 (${item.pct || (item.score || 0) * 10}%)</td>
           <td>
             <span class="pill-badge" style="${passed ? 'background:rgba(62,207,142,0.15); color:var(--color-primary); border-color:rgba(62,207,142,0.3);' : 'background:rgba(248,113,113,0.15); color:var(--color-rose); border-color:rgba(248,113,113,0.3);'}">
               ${passed ? '🟢 Складено' : '🔴 Не складено'}
             </span>
           </td>
           <td style="font-family:var(--font-mono);">${item.durationFormatted || '00:00'}</td>
-          <td style="color:${item.infractions > 0 ? 'var(--color-amber)' : 'var(--text-dim)'}; font-weight:${item.infractions > 0 ? '700' : 'normal'};">
-            ${item.infractions > 0 ? '⚠️ ' + item.infractions : '0'}
+          <td style="color:${(item.infractions || 0) > 0 ? 'var(--color-amber)' : 'var(--text-dim)'}; font-weight:${(item.infractions || 0) > 0 ? '700' : 'normal'};">
+            ${(item.infractions || 0) > 0 ? '⚠️ ' + item.infractions : '0'}
           </td>
         `;
         tbody.appendChild(tr);
       });
     }
 
+    document.getElementById('refreshCertExamRecordsBtn')?.addEventListener('click', () => {
+      renderMentorCertDashboard();
+    });
+
     // CSV EXPORTS
     document.getElementById('exportPracticeCsvBtn')?.addEventListener('click', () => {
       let stats = {};
       try { stats = JSON.parse(localStorage.getItem('camp_practice_stats_local')) || {}; } catch (e) {}
-      
+
       const rows = [
         ['Прізвище', "Ім'я", 'GitHub', 'Група', 'Вирішено_всього', 'Відсоток', 'Частина_1', 'Частина_2', 'Частина_3', 'Частина_4', 'Частина_5', 'Остання_активність']
       ];
@@ -2897,23 +4064,27 @@ window.addEventListener('unhandledrejection', event => {
     });
 
     document.getElementById('exportCertCsvBtn')?.addEventListener('click', () => {
-      let list = [];
-      try { list = JSON.parse(localStorage.getItem('camp_cert_stats_local')) || []; } catch (e) {}
+      let list = cachedMentorCertRecords.length > 0 ? cachedMentorCertRecords : [];
+      if (list.length === 0) {
+        try { list = JSON.parse(localStorage.getItem('camp_cert_stats_local')) || []; } catch (e) {}
+      }
 
       const rows = [
-        ['Прізвище', "Ім'я", 'GitHub', 'Група', 'Дата_іспиту', 'Бал', 'Відсоток', 'Статус', 'Час_виконання', 'Інфракції_фокусу']
+        ['Прізвище', "Ім'я", 'GitHub', 'Група', 'Курс', 'Дата_іспиту', 'Бал', 'Відсоток', 'Статус', 'Час_виконання', 'Інфракції_фокусу']
       ];
 
       list.forEach(item => {
+        const score = item.score || 0;
         rows.push([
-          item.student?.surname || '',
+          item.student?.surname || item.studentName || '',
           item.student?.name || '',
-          item.student?.github || '',
-          item.student?.group || '',
+          item.student?.github || item.githubLogin || '',
+          item.student?.group || 'Загальна',
+          item.courseTitle || 'Функції та DOM у JavaScript',
           item.date || '',
-          item.score + '/10',
-          item.pct + '%',
-          item.score >= 8 ? 'Складено' : 'Не складено',
+          score + '/10',
+          (item.pct || score * 10) + '%',
+          score >= 8 ? 'Складено' : 'Не складено',
           item.durationFormatted || '',
           item.infractions || 0
         ]);
@@ -2944,8 +4115,279 @@ window.addEventListener('unhandledrejection', event => {
     // INITIALIZATION
     // ==========================================
     initStudentProfile();
+    checkGitHubCallback();
     renderPartSwitcher();
     selectTask(ALL_TASKS[0]);
+    updateResumeBannerUI();
+
+
+
   </script>
+
+<!-- ==========================================
+     THEORY HANDBOOK MODAL (HTML, CSS, DOM)
+     ========================================== -->
+<div class="modal-overlay" id="theoryHandbookModal" style="display:none; z-index:10001;">
+  <div class="modal-card" style="max-width:880px; width:94%; max-height:88vh; display:flex; flex-direction:column; overflow:hidden;">
+    <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding:16px 20px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:22px;">📖</span>
+        <div>
+          <h3 style="margin:0; font-size:17px; font-weight:700;">Базова теорія: HTML, CSS та DOM API</h3>
+          <span style="font-size:12px; color:var(--text-muted, #94a3b8);">Швидкий довідник концепцій та офіційна документація MDN</span>
+        </div>
+      </div>
+      <button class="modal-close" id="closeTheoryHandbookBtn" style="background:none; border:none; font-size:24px; color:#94a3b8; cursor:pointer;">&times;</button>
+    </div>
+
+    <!-- Search & Tabs -->
+    <div style="padding:14px 20px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.15);">
+      <div style="display:flex; gap:8px;">
+        <button class="th-tab-btn active" data-th-tab="dom" style="padding:7px 16px; border-radius:20px; border:1px solid rgba(255,255,255,0.15); background:var(--color-primary, #3ecf8e); color:#000; font-weight:700; font-size:13px; cursor:pointer;">⚡ DOM API</button>
+        <button class="th-tab-btn" data-th-tab="html" style="padding:7px 16px; border-radius:20px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:var(--text-main, #fff); font-weight:600; font-size:13px; cursor:pointer;">🌐 HTML5</button>
+        <button class="th-tab-btn" data-th-tab="css" style="padding:7px 16px; border-radius:20px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:var(--text-main, #fff); font-weight:600; font-size:13px; cursor:pointer;">🎨 CSS3</button>
+      </div>
+      <input type="text" id="thSearchInput" placeholder="🔍 Пошук по темах..." style="padding:7px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(0,0,0,0.3); color:#fff; font-size:13px; min-width:200px;">
+    </div>
+
+    <!-- Scrollable Content -->
+    <div style="padding:20px; overflow-y:auto; flex:1;" id="thContentArea">
+      <!-- DOM TAB -->
+      <div class="th-pane active" id="th-pane-dom">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:16px;">
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:var(--color-primary, #3ecf8e);">Створення та додавання вузлів</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              <code>document.createElement(tag)</code> створює новий елемент. Додавання в дерево: <code>parent.appendChild(el)</code>, <code>parent.prepend(el)</code>. Видалення: <code>el.remove()</code>.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">const btn = document.createElement('button');
+btn.textContent = 'Натисни мене';
+document.body.appendChild(btn);</pre>
+          </div>
+
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:var(--color-primary, #3ecf8e);">Пошук елементів у дереві</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              <code>querySelector(selector)</code> повертає перший знайдений елемент або null. <code>querySelectorAll(selector)</code> повертає NodeList (перебирається forEach або Array.from).
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">const active = document.querySelector('.card.active');
+const allBtns = document.querySelectorAll('button.tab');
+allBtns.forEach(b => console.log(b.textContent));</pre>
+          </div>
+
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:var(--color-primary, #3ecf8e);">Обробка подій (Event Listeners)</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              <code>el.addEventListener(event, callback)</code> додає слухач. Популярні події: <code>'click'</code>, <code>'input'</code>, <code>'change'</code>, <code>'keydown'</code>, <code>'submit'</code>.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">inp.addEventListener('input', (e) => {
+  console.log('Поточне значення:', e.target.value);
+});</pre>
+          </div>
+
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:var(--color-primary, #3ecf8e);">Керування класами та стилями</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/classList" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              <code>classList.add('cls')</code>, <code>remove('cls')</code>, <code>toggle('cls')</code>, <code>contains('cls')</code>. Inline стилі: <code>el.style.display = 'none'</code>.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">item.classList.toggle('selected');
+item.style.backgroundColor = '#3ecf8e';</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- HTML TAB -->
+      <div class="th-pane" id="th-pane-html" style="display:none;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:16px;">
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:#38bdf8;">Семантичні теги розмітки</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              Використовуйте <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;footer&gt;</code> замість безконтрольних <code>&lt;div&gt;</code>.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">&lt;nav class="navbar"&gt;
+  &lt;a href="/"&gt;Головна&lt;/a&gt;
+&lt;/nav&gt;</pre>
+          </div>
+
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:#38bdf8;">HTML Таблиці (&lt;table&gt;)</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/table" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              Таблична структура: <code>&lt;table&gt;</code>, <code>&lt;thead&gt;&lt;tr&gt;&lt;th&gt;</code> для заголовків, <code>&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;</code> для даних, <code>&lt;tfoot&gt;</code> для підсумків.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">&lt;table&gt;
+  &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Колонка&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Значення&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+&lt;/table&gt;</pre>
+          </div>
+
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:#38bdf8;">Елементи форм та вводу</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              <code>&lt;input type="text|checkbox|radio|number"&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;button&gt;</code>. Завжди пов'язуйте з <code>&lt;label for="..."&gt;</code>.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">&lt;label&gt;
+  &lt;input type="checkbox" id="agree" /&gt; Погоджуюсь
+&lt;/label&gt;</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- CSS TAB -->
+      <div class="th-pane" id="th-pane-css" style="display:none;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:16px;">
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:#f59e0b;">Flexbox Layout</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              <code>display: flex</code>, <code>justify-content: space-between|center</code>, <code>align-items: center</code>, <code>gap: 12px</code>, <code>flex-wrap: wrap</code>.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}</pre>
+          </div>
+
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:#f59e0b;">CSS Grid Layout</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              <code>display: grid</code>, <code>grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))</code>, <code>gap: 16px</code>. Ідеально для 2D сіток карток та матриць.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}</pre>
+          </div>
+
+          <div class="th-card" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="margin:0; font-size:14.5px; color:#f59e0b;">CSS Змінні (Custom Properties)</h4>
+              <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties" target="_blank" rel="noopener" style="color:#38bdf8; font-size:12px; text-decoration:none;">MDN ↗</a>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted, #94a3b8); margin-bottom:10px;">
+              Оголошуються через <code>--ім'я: значення;</code> у <code>:root</code> або селекторі теми. Використовуються через <code>var(--ім'я)</code>.
+            </p>
+            <pre style="background:#111; padding:10px; border-radius:6px; font-size:12px; font-family:monospace; color:#ededed; margin:0; overflow-x:auto;">:root { --primary: #3ecf8e; }
+[data-theme="dark"] { --bg: #121212; }
+body { background: var(--bg); }</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==========================================
+     STANDALONE THEME & THEORY CONTROLLER
+     ========================================== -->
+<script>
+(function initThemeAndTheory() {
+  const themeBtn = document.getElementById('themeToggleBtn');
+  const savedTheme = localStorage.getItem('camp_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (document.body) document.body.setAttribute('data-theme', theme);
+    localStorage.setItem('camp_theme', theme);
+    if (themeBtn) {
+      themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      themeBtn.title = theme === 'dark' ? 'Увімкнути світлу тему' : 'Увімкнути темну тему';
+    }
+  }
+
+  applyTheme(savedTheme);
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+  }
+
+
+  // Theory Handbook Logic
+  const openTheoryBtn = document.getElementById('openTheoryHandbookBtn');
+  const theoryModal = document.getElementById('theoryHandbookModal');
+  const closeTheoryBtn = document.getElementById('closeTheoryHandbookBtn');
+
+  if (openTheoryBtn && theoryModal) {
+    openTheoryBtn.addEventListener('click', () => {
+      theoryModal.style.display = 'flex';
+    });
+  }
+
+  if (closeTheoryBtn && theoryModal) {
+    closeTheoryBtn.addEventListener('click', () => {
+      theoryModal.style.display = 'none';
+    });
+    theoryModal.addEventListener('click', (e) => {
+      if (e.target === theoryModal) theoryModal.style.display = 'none';
+    });
+  }
+
+  // Theory Tab Switching
+  document.querySelectorAll('.th-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.th-tab-btn').forEach(b => {
+        b.style.background = 'rgba(255,255,255,0.06)';
+        b.style.color = 'var(--text-main, #fff)';
+        b.classList.remove('active');
+      });
+      btn.style.background = 'var(--color-primary, #3ecf8e)';
+      btn.style.color = '#000';
+      btn.classList.add('active');
+
+      const targetTab = btn.dataset.thTab;
+      document.querySelectorAll('.th-pane').forEach(p => p.style.display = 'none');
+      const activePane = document.getElementById('th-pane-' + targetTab);
+      if (activePane) activePane.style.display = 'block';
+    });
+  });
+
+  // Theory Search Filter
+  const thSearch = document.getElementById('thSearchInput');
+  if (thSearch) {
+    thSearch.addEventListener('input', () => {
+      const q = thSearch.value.toLowerCase().trim();
+      document.querySelectorAll('.th-card').forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = (!q || text.includes(q)) ? 'block' : 'none';
+      });
+    });
+  }
+
+})();
+</script>
+
 </body>
 </html>
