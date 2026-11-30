@@ -3581,7 +3581,15 @@ window.addEventListener('unhandledrejection', event => {
       document.getElementById('mentorModal').style.display = 'none';
     });
 
-    async function decryptMentorVaultEntry(payload, password) {
+    async function deriveMentorVaultKey(password) {
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: new TextEncoder().encode('camp_salt_2026_secure'), iterations: 100000, hash: 'SHA-256' },
+        material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+    }
+
+    async function decryptMentorVaultEntry(payload, key) {
       if (!payload) throw new Error('Для завдання немає зашифрованого матеріалу.');
       const [ivHex, tagHex, dataHex] = payload.split(':');
       const bytes = hex => new Uint8Array((hex.match(/.{1,2}/g) || []).map(part => parseInt(part, 16)));
@@ -3591,11 +3599,6 @@ window.addEventListener('unhandledrejection', event => {
       const combined = new Uint8Array(data.length + tag.length);
       combined.set(data);
       combined.set(tag, data.length);
-      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
-      const key = await crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: new TextEncoder().encode('camp_salt_2026_secure'), iterations: 100000, hash: 'SHA-256' },
-        material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
-      );
       return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, combined));
     }
 
@@ -3630,24 +3633,32 @@ window.addEventListener('unhandledrejection', event => {
     async function unlockMentorMaterials() {
       const passwordInput = document.getElementById('mentorVaultPassword');
       const error = document.getElementById('mentorErrorMsg');
+      const submitButton = document.getElementById('mentorUnlockBtn');
       const password = passwordInput.value.trim();
-      error.style.display = 'none';
+      if (!password || submitButton.disabled) return;
+      submitButton.disabled = true;
+      submitButton.textContent = 'Відкриваю матеріали…';
+      error.textContent = 'Перевіряю пароль і розшифровую матеріали…';
+      error.style.color = 'var(--color-blue)';
+      error.style.display = 'block';
       try {
+        const key = await deriveMentorVaultKey(password);
         const solutions = {};
         for (const [id, payload] of Object.entries(ENCRYPTED_SOLUTIONS || {})) {
-          solutions[id] = await decryptMentorVaultEntry(payload, password);
+          solutions[id] = await decryptMentorVaultEntry(payload, key);
         }
         if (!encryptedMentorExplanations) {
           encryptedMentorExplanations = (await import('./mentor-explanations.js')).ENCRYPTED_EXPLANATIONS;
         }
         const explanations = {};
         for (const [id, payload] of Object.entries(encryptedMentorExplanations || {})) {
-          explanations[id] = await decryptMentorVaultEntry(payload, password);
+          explanations[id] = await decryptMentorVaultEntry(payload, key);
         }
         if (!Object.keys(solutions).length || !Object.keys(explanations).length) throw new Error('Mentor materials unavailable');
 
         decryptedMentorSolutions = solutions;
         decryptedMentorExplanations = explanations;
+        error.style.display = 'none';
         document.getElementById('mentorModal').style.display = 'none';
         document.getElementById('mentorDashboardSection').style.display = 'block';
         document.getElementById('mentorAccessBtn').textContent = '🔓 Викладач (активний)';
@@ -3657,7 +3668,11 @@ window.addEventListener('unhandledrejection', event => {
         renderMentorCertDashboard();
       } catch {
         error.textContent = 'Не вдалося відкрити матеріали. Перевірте пароль ментора.';
+        error.style.color = 'var(--color-rose)';
         error.style.display = 'block';
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Відкрити матеріали';
       }
     }
 
