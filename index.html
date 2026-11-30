@@ -784,6 +784,20 @@
       padding: 20px;
     }
 
+    .mentor-analytics-panel {
+      box-sizing: border-box;
+      width: min(1220px, calc(100% - 32px));
+      margin: 24px auto;
+      padding: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .mentor-analytics-panel { width: calc(100% - 20px); padding: 14px; }
+    }
+
     .mentor-content {
       background: #18181b;
       border: 1px solid var(--color-primary);
@@ -1255,6 +1269,8 @@
         <span class="pill-badge pill-badge-supabase">☁️ Cloudflare Edition</span>
         <span class="pill-badge" id="onlineCountText">🟢 1 онлайн</span>
 
+        <button id="mentorAccessBtn" class="btn-pill btn-pill-outline" type="button" style="padding:6px 14px; font-size:12.5px;">🔐 Викладач</button>
+
         <!-- Header GitHub Auth -->
         <button id="headerGithubLoginBtn" class="btn-pill btn-pill-outline" style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; font-size:12.5px; cursor:pointer;" title="Увійти через GitHub для синхронізації прогресу">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -1296,6 +1312,17 @@
             <p class="task-goal" id="activeTaskGoal">Опис цілі завдання...</p>
             <div class="task-reqs-title">Вимоги до розв'язку:</div>
             <ul class="task-reqs-list" id="activeTaskReqsList"></ul>
+
+            <div class="teacher-guide-box" id="teacherGuideBox" style="display:none; margin-top:16px; padding:14px; background:rgba(62,207,142,0.08); border:1px solid rgba(62,207,142,0.32); border-radius:12px; font-size:12.5px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <strong style="color:var(--color-primary);">🎓 Матеріали ментора для цього завдання</strong>
+                <button class="btn-pill btn-pill-outline" id="copyTeacherExplBtn" type="button" style="padding:4px 10px; font-size:11px;">📋 Скопіювати пояснення</button>
+              </div>
+              <div id="teacherGuideContent" style="line-height:1.6;"></div>
+              <div style="margin-top:10px;">
+                <button class="btn-pill btn-pill-primary" id="pasteTeacherSolutionBtn" type="button" style="padding:6px 12px; font-size:12px;">💡 Підставити рішення в редактор</button>
+              </div>
+            </div>
 
             <div style="margin-top:18px; display:flex; gap:8px;">
               <button class="btn-pill btn-pill-outline" id="prevTaskBtn" style="padding:6px 14px; font-size:12.5px;">← Назад</button>
@@ -1951,13 +1978,13 @@ window.addEventListener('unhandledrejection', event => {
     </div>
   </div>
 
-  <!-- Hidden Stealth Mentor Modal (Ctrl + Shift + A) -->
+  <!-- Mentor password dialog -->
   <div id="mentorModal">
     <div class="mentor-content">
       <div class="mentor-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <span style="font-size:20px;">🛠️</span>
-          <div style="font-size:16px; font-weight:700; color:var(--color-primary);">Панель Викладача (Stealth Mentor Mode)</div>
+          <div style="font-size:16px; font-weight:700; color:var(--color-primary);">Вхід ментора</div>
         </div>
         <button id="closeMentorModalBtn" style="background:none; border:none; color:#a1a1aa; font-size:22px; cursor:pointer;">&times;</button>
       </div>
@@ -1973,22 +2000,11 @@ window.addEventListener('unhandledrejection', event => {
         </div>
 
         <!-- Dashboard Section (Two Distinct Tabs) -->
-        <div id="mentorDashboardSection" style="display:none;">
-          <section style="padding:14px; margin:12px 0; border:1px solid var(--border-subtle); border-radius:10px;">
-            <strong>Рішення ментора</strong>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-              <select id="mentorSolutionTask" aria-label="Завдання для перегляду рішення" style="flex:1; min-width:220px;"></select>
-
-            </div>
-            <p id="mentorSolutionStatus" role="status"></p>
-            <pre id="mentorSolutionCode" style="white-space:pre-wrap; overflow:auto; max-height:320px;"></pre>
-            <div style="margin-top:12px;">
-              <strong>Пояснення ментора</strong>
-              <p id="mentorExplanationStatus" role="status" style="white-space:pre-wrap; line-height:1.6;"></p>
-              <p id="mentorSolutionExplanation" role="status" style="white-space:pre-wrap; line-height:1.6;"></p>
-            </div>
-          </section>
-
+        <div id="mentorDashboardSection" class="mentor-analytics-panel" style="display:none;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+            <h2 style="margin:0; font-size:20px;">📊 Аналітика ментора</h2>
+            <span style="font-size:12px; color:var(--color-primary); font-weight:600;">🔐 Режим ментора активний</span>
+          </div>
           <!-- Mentor Navigation Tabs -->
           <div class="mentor-tabs-nav">
             <button class="mentor-tab-btn active" id="mentorTabBtnMatrix">📊 Зведена матриця (Усі модулі)</button>
@@ -2152,6 +2168,8 @@ window.addEventListener('unhandledrejection', event => {
     import { createCampWorkerAuth } from './src/campWorkerAuth.js';
     const campAuth = createCampWorkerAuth();
     let encryptedMentorExplanations = null;
+    const mentorDashboardSection = document.getElementById('mentorDashboardSection');
+    document.getElementById('tab-trainer')?.appendChild(mentorDashboardSection);
 
     let currentModuleIdx = 1;
     let currentTask = ALL_TASKS[0];
@@ -2655,6 +2673,7 @@ window.addEventListener('unhandledrejection', event => {
       }
 
       renderTaskPills();
+      if (decryptedMentorSolutions && decryptedMentorExplanations) renderMentorGuide(task.id);
 
       const curGh = getSavedGitHubUser();
       const isAuthed = Boolean((studentProfile && studentProfile.isVerified) || (curGh && curGh.login));
@@ -3580,17 +3599,33 @@ window.addEventListener('unhandledrejection', event => {
       return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, combined));
     }
 
-    const mentorTaskSelect = document.getElementById('mentorSolutionTask');
-    if (mentorTaskSelect) {
-      for (const task of ALL_TASKS) {
-        const option = document.createElement('option');
-        option.value = task.id;
-        option.textContent = task.id + ' — ' + task.name;
-        mentorTaskSelect.appendChild(option);
-      }
-    }
     let decryptedMentorSolutions = null;
     let decryptedMentorExplanations = null;
+
+    function renderMentorGuide(taskId = currentTask?.id) {
+      const box = document.getElementById('teacherGuideBox');
+      const content = document.getElementById('teacherGuideContent');
+      if (!box || !content || !decryptedMentorSolutions || !decryptedMentorExplanations) return;
+      content.replaceChildren();
+
+      const explanationTitle = document.createElement('strong');
+      explanationTitle.textContent = 'Пояснення';
+      const explanation = document.createElement('div');
+      explanation.style.whiteSpace = 'pre-wrap';
+      explanation.style.margin = '4px 0 12px';
+      explanation.textContent = decryptedMentorExplanations[taskId] || 'Пояснення для цього завдання відсутнє.';
+
+      const solutionTitle = document.createElement('strong');
+      solutionTitle.textContent = 'Еталонне рішення';
+      const solution = document.createElement('pre');
+      solution.style.cssText = 'white-space:pre-wrap; overflow:auto; max-height:320px; margin:4px 0 0; padding:10px; border-radius:8px; background:#090d16; color:#e5e7eb;';
+      const solutionBody = decryptedMentorSolutions[taskId];
+      solution.textContent = solutionBody
+        ? `export function ${ALL_TASKS.find(task => task.id === taskId)?.name || 'solution'}(${ALL_TASKS.find(task => task.id === taskId)?.starterParams || ''}) {\n  ${solutionBody}\n}`
+        : 'Рішення для цього завдання відсутнє.';
+      content.append(explanationTitle, explanation, solutionTitle, solution);
+      box.style.display = 'block';
+    }
 
     async function unlockMentorMaterials() {
       const passwordInput = document.getElementById('mentorVaultPassword');
@@ -3609,13 +3644,14 @@ window.addEventListener('unhandledrejection', event => {
         for (const [id, payload] of Object.entries(encryptedMentorExplanations || {})) {
           explanations[id] = await decryptMentorVaultEntry(payload, password);
         }
-        if (!Object.keys(solutions).length || !Object.keys(explanations).length) throw new Error('Матеріали відсутні');
+        if (!Object.keys(solutions).length || !Object.keys(explanations).length) throw new Error('Mentor materials unavailable');
 
         decryptedMentorSolutions = solutions;
         decryptedMentorExplanations = explanations;
-        document.getElementById('mentorAuthSection').style.display = 'none';
+        document.getElementById('mentorModal').style.display = 'none';
         document.getElementById('mentorDashboardSection').style.display = 'block';
-        renderMentorMaterials();
+        document.getElementById('mentorAccessBtn').textContent = '🔓 Викладач (активний)';
+        renderMentorGuide();
         renderTeacherMatrix();
         renderMentorPracticeDashboard();
         renderMentorCertDashboard();
@@ -3625,19 +3661,44 @@ window.addEventListener('unhandledrejection', event => {
       }
     }
 
-    function renderMentorMaterials() {
-      const taskId = mentorTaskSelect?.value;
-      document.getElementById('mentorSolutionCode').textContent = decryptedMentorSolutions?.[taskId] || 'Рішення для цього завдання відсутнє.';
-      document.getElementById('mentorSolutionStatus').textContent = 'Еталонне рішення';
-      document.getElementById('mentorSolutionExplanation').textContent = decryptedMentorExplanations?.[taskId] || 'Пояснення для цього завдання відсутнє.';
-      document.getElementById('mentorExplanationStatus').textContent = 'Пояснення ментора';
+    function lockMentorMode() {
+      decryptedMentorSolutions = null;
+      decryptedMentorExplanations = null;
+      document.getElementById('teacherGuideBox').style.display = 'none';
+      document.getElementById('teacherGuideContent').replaceChildren();
+      document.getElementById('mentorDashboardSection').style.display = 'none';
+      document.getElementById('mentorAccessBtn').textContent = '🔐 Викладач';
+      showToast('Режим ментора вимкнено.');
     }
 
     document.getElementById('mentorUnlockBtn')?.addEventListener('click', unlockMentorMaterials);
     document.getElementById('mentorVaultPassword')?.addEventListener('keydown', event => {
       if (event.key === 'Enter') unlockMentorMaterials();
     });
-    mentorTaskSelect?.addEventListener('change', renderMentorMaterials);
+    document.getElementById('mentorAccessBtn')?.addEventListener('click', () => {
+      if (decryptedMentorSolutions && decryptedMentorExplanations) {
+        if (confirm('Вимкнути режим ментора й приховати рішення та пояснення?')) lockMentorMode();
+        return;
+      }
+      document.getElementById('mentorModal').style.display = 'flex';
+      document.getElementById('mentorVaultPassword').focus();
+    });
+    document.getElementById('pasteTeacherSolutionBtn')?.addEventListener('click', () => {
+      const solutionBody = decryptedMentorSolutions?.[currentTask?.id];
+      if (!solutionBody) return;
+      document.getElementById('codeEditor').value = `export function ${currentTask.name}(${currentTask.starterParams}) {\n  ${solutionBody}\n}`;
+      showToast('💡 Еталонне рішення підставлено в редактор');
+    });
+    document.getElementById('copyTeacherExplBtn')?.addEventListener('click', async () => {
+      const explanation = decryptedMentorExplanations?.[currentTask?.id];
+      if (!explanation) return;
+      try {
+        await navigator.clipboard.writeText(explanation);
+        showToast('Пояснення скопійовано');
+      } catch {
+        showToast('Не вдалося скопіювати пояснення');
+      }
+    });
 
     // Toggle Mentor Tabs
     document.getElementById('mentorTabBtnMatrix')?.addEventListener('click', () => {
