@@ -270,6 +270,31 @@
       align-items: start;
     }
 
+    .teacher-guide-box {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 20px 0 8px;
+      padding: 18px;
+      background: rgba(62,207,142,0.07);
+      border: 1px solid rgba(62,207,142,0.3);
+      border-radius: 14px;
+    }
+    .teacher-guide-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .teacher-guide-header strong { display:block; color:var(--color-primary); font-size:15px; }
+    #teacherGuideTaskLabel { display:block; margin-top:3px; color:var(--text-muted); font-size:12px; }
+    .teacher-guide-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .teacher-materials-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .teacher-material-panel { min-width:0; max-height:min(52vh,520px); overflow:auto; padding:14px; background:rgba(9,13,22,0.62); border:1px solid var(--border-subtle); border-radius:10px; }
+    .teacher-material-panel h4 { margin:0 0 10px; color:var(--text-main); font-size:13px; }
+    .teacher-material-explanation { white-space:pre-wrap; color:var(--text-main); line-height:1.65; font-size:13px; }
+    .teacher-material-solution { margin:0; padding:12px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; background:#090d16; color:#e5e7eb; border-radius:8px; font-size:12px; }
+    @media (max-width: 760px) {
+      .teacher-materials-grid { grid-template-columns:1fr; }
+      .teacher-material-panel { max-height:340px; }
+      .teacher-guide-actions { width:100%; }
+      .teacher-guide-actions button { flex:1 1 180px; }
+    }
+
     .module-picker-bar {
       display: grid;
       grid-template-columns: 190px minmax(0, 1fr);
@@ -1313,16 +1338,6 @@
             <div class="task-reqs-title">Вимоги до розв'язку:</div>
             <ul class="task-reqs-list" id="activeTaskReqsList"></ul>
 
-            <div class="teacher-guide-box" id="teacherGuideBox" style="display:none; margin-top:16px; padding:14px; background:rgba(62,207,142,0.08); border:1px solid rgba(62,207,142,0.32); border-radius:12px; font-size:12.5px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <strong style="color:var(--color-primary);">🎓 Матеріали ментора для цього завдання</strong>
-                <button class="btn-pill btn-pill-outline" id="copyTeacherExplBtn" type="button" style="padding:4px 10px; font-size:11px;">📋 Скопіювати пояснення</button>
-              </div>
-              <div id="teacherGuideContent" style="line-height:1.6;"></div>
-              <div style="margin-top:10px;">
-                <button class="btn-pill btn-pill-primary" id="pasteTeacherSolutionBtn" type="button" style="padding:6px 12px; font-size:12px;">💡 Підставити рішення в редактор</button>
-              </div>
-            </div>
 
             <div style="margin-top:18px; display:flex; gap:8px;">
               <button class="btn-pill btn-pill-outline" id="prevTaskBtn" style="padding:6px 14px; font-size:12.5px;">← Назад</button>
@@ -1392,6 +1407,20 @@
           </div>
         </div>
       </div>
+
+      <section class="teacher-guide-box" id="teacherGuideBox" style="display:none;">
+        <div class="teacher-guide-header">
+          <div>
+            <strong>🎓 Матеріали ментора</strong>
+            <span id="teacherGuideTaskLabel"></span>
+          </div>
+          <div class="teacher-guide-actions">
+            <button class="btn-pill btn-pill-outline" id="copyTeacherExplBtn" type="button">📋 Скопіювати пояснення</button>
+            <button class="btn-pill btn-pill-primary" id="pasteTeacherSolutionBtn" type="button">💡 Підставити рішення в редактор</button>
+          </div>
+        </div>
+        <div id="teacherGuideContent" class="teacher-materials-grid"></div>
+      </section>
     </div>
 
     <!-- TAB 2: FULL THEORY -->
@@ -3611,22 +3640,31 @@ window.addEventListener('unhandledrejection', event => {
       if (!box || !content || !decryptedMentorSolutions || !decryptedMentorExplanations) return;
       content.replaceChildren();
 
-      const explanationTitle = document.createElement('strong');
-      explanationTitle.textContent = 'Пояснення';
-      const explanation = document.createElement('div');
-      explanation.style.whiteSpace = 'pre-wrap';
-      explanation.style.margin = '4px 0 12px';
-      explanation.textContent = decryptedMentorExplanations[taskId] || 'Пояснення для цього завдання відсутнє.';
+      const task = ALL_TASKS.find(item => item.id === taskId);
+      const taskLabel = document.getElementById('teacherGuideTaskLabel');
+      if (taskLabel) taskLabel.textContent = `${taskId}${task ? ` · ${task.name}` : ''}`;
 
-      const solutionTitle = document.createElement('strong');
+      const explanationPanel = document.createElement('section');
+      explanationPanel.className = 'teacher-material-panel';
+      const explanationTitle = document.createElement('h4');
+      explanationTitle.textContent = 'Пояснення для ментора';
+      const explanation = document.createElement('div');
+      explanation.className = 'teacher-material-explanation';
+      explanation.textContent = decryptedMentorExplanations[taskId] || 'Пояснення для цього завдання відсутнє.';
+      explanationPanel.append(explanationTitle, explanation);
+
+      const solutionPanel = document.createElement('section');
+      solutionPanel.className = 'teacher-material-panel';
+      const solutionTitle = document.createElement('h4');
       solutionTitle.textContent = 'Еталонне рішення';
       const solution = document.createElement('pre');
-      solution.style.cssText = 'white-space:pre-wrap; overflow:auto; max-height:320px; margin:4px 0 0; padding:10px; border-radius:8px; background:#090d16; color:#e5e7eb;';
+      solution.className = 'teacher-material-solution';
       const solutionBody = decryptedMentorSolutions[taskId];
       solution.textContent = solutionBody
-        ? `export function ${ALL_TASKS.find(task => task.id === taskId)?.name || 'solution'}(${ALL_TASKS.find(task => task.id === taskId)?.starterParams || ''}) {\n  ${solutionBody}\n}`
+        ? `export function ${task?.name || 'solution'}(${task?.starterParams || ''}) {\n  ${solutionBody}\n}`
         : 'Рішення для цього завдання відсутнє.';
-      content.append(explanationTitle, explanation, solutionTitle, solution);
+      solutionPanel.append(solutionTitle, solution);
+      content.append(explanationPanel, solutionPanel);
       box.style.display = 'block';
     }
 
