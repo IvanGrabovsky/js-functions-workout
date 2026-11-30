@@ -270,6 +270,35 @@
       align-items: start;
     }
 
+    .module-picker-bar {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .module-picker-bar label {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .module-picker-bar select {
+      width: 100%;
+      padding: 10px 12px;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    @media (max-width: 640px) {
+      .module-picker-bar { grid-template-columns: 1fr; gap: 6px; }
+    }
+
     @media (max-width: 1024px) {
       .trainer-layout {
         grid-template-columns: 1fr;
@@ -1252,16 +1281,14 @@
 
     <!-- TAB 1: TRAINER -->
     <div id="tab-trainer" class="tab-content">
+      <div class="module-picker-bar">
+        <label for="moduleSelect">Частина модуля</label>
+        <select id="moduleSelect" aria-label="Оберіть частину модуля"></select>
+        <div class="part-switcher-group" id="partSwitcherGroup" style="display:none;"></div>
+      </div>
       <div class="trainer-layout">
         <!-- Sidebar -->
         <div class="supabase-card">
-          <label style="display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px;">Оберіть частину модуля:</label>
-          <div class="part-switcher-group" id="partSwitcherGroup"></div>
-          <select id="moduleSelect" style="display:none;"></select>
-
-          <label style="display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px;">Завдання частини:</label>
-          <div class="task-pills-wrap" id="taskPillsContainer"></div>
-
           <!-- Active Task Card -->
           <div class="task-details-box">
             <span class="task-id-badge" id="activeTaskIdBadge">1.1</span>
@@ -1275,6 +1302,9 @@
               <button class="btn-pill btn-pill-primary" id="nextTaskBtn" style="padding:6px 14px; font-size:12.5px;">Далі →</button>
             </div>
           </div>
+
+          <label style="display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-dim); margin:16px 0 10px;">Завдання частини:</label>
+          <div class="task-pills-wrap" id="taskPillsContainer"></div>
         </div>
 
         <!-- Main Editor & Console -->
@@ -1953,7 +1983,14 @@ window.addEventListener('unhandledrejection', event => {
             </div>
             <p id="mentorSolutionStatus" role="status"></p>
             <pre id="mentorSolutionCode" style="white-space:pre-wrap; overflow:auto; max-height:320px;"></pre>
-            <p id="mentorSolutionExplanation">Окремі методичні пояснення ще не збережені в зашифрованому каталозі цього модуля.</p>
+            <div style="margin-top:12px;">
+              <strong>Пояснення ментора</strong>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" id="mentorShowExplanationBtn" class="btn-pill btn-pill-outline">Показати пояснення</button>
+              </div>
+              <p id="mentorExplanationStatus" role="status" style="white-space:pre-wrap; line-height:1.6;">Використовується той самий пароль ментора, що й для рішень.</p>
+              <p id="mentorSolutionExplanation" role="status" style="white-space:pre-wrap; line-height:1.6;"></p>
+            </div>
           </section>
 
           <!-- Mentor Navigation Tabs -->
@@ -2118,6 +2155,7 @@ window.addEventListener('unhandledrejection', event => {
     import { MODULES, ALL_TASKS, ENCRYPTED_SOLUTIONS } from './catalog.js';
     import { createCampWorkerAuth } from './src/campWorkerAuth.js';
     const campAuth = createCampWorkerAuth();
+    let encryptedMentorExplanations = null;
 
     let currentModuleIdx = 1;
     let currentTask = ALL_TASKS[0];
@@ -3528,9 +3566,8 @@ window.addEventListener('unhandledrejection', event => {
       document.getElementById('mentorModal').style.display = 'none';
     });
 
-    async function decryptMentorFunctionSolution(taskId, password) {
-      const payload = ENCRYPTED_SOLUTIONS?.[taskId];
-      if (!payload) throw new Error('Для завдання немає зашифрованого рішення.');
+    async function decryptMentorVaultEntry(payload, password) {
+      if (!payload) throw new Error('Для завдання немає зашифрованого матеріалу.');
       const [ivHex, tagHex, dataHex] = payload.split(':');
       const bytes = hex => new Uint8Array((hex.match(/.{1,2}/g) || []).map(part => parseInt(part, 16)));
       const iv = bytes(ivHex);
@@ -3566,10 +3603,34 @@ window.addEventListener('unhandledrejection', event => {
       }
       try {
         const password = document.getElementById('mentorVaultPassword').value;
-        output.textContent = await decryptMentorFunctionSolution(mentorTaskSelect.value, password);
-        status.textContent = 'Зашифроване рішення розшифровано для цієї сесії.';
+        const taskId = mentorTaskSelect.value;
+        output.textContent = await decryptMentorVaultEntry(ENCRYPTED_SOLUTIONS?.[taskId], password);
+        status.textContent = 'Еталонне рішення розшифровано для цієї сесії.';
       } catch {
+        output.textContent = '';
         status.textContent = 'Не вдалося розшифрувати рішення. Перевірте пароль зі сховища.';
+      }
+    });
+
+    document.getElementById('mentorShowExplanationBtn')?.addEventListener('click', async () => {
+      const status = document.getElementById('mentorExplanationStatus');
+      const explanation = document.getElementById('mentorSolutionExplanation');
+      status.textContent = '';
+      explanation.textContent = '';
+      if (!(await campAuth.confirmTeacher())) {
+        status.textContent = 'Підтвердіть вхід через GitHub акаунт викладача.';
+        return;
+      }
+      try {
+        const taskId = mentorTaskSelect.value;
+        const password = document.getElementById('mentorVaultPassword').value;
+        if (!encryptedMentorExplanations) {
+          encryptedMentorExplanations = (await import('./mentor-explanations.js')).ENCRYPTED_EXPLANATIONS;
+        }
+        explanation.textContent = await decryptMentorVaultEntry(encryptedMentorExplanations?.[taskId], password);
+        status.textContent = 'Пояснення ментора розшифровано для цієї сесії.';
+      } catch {
+        status.textContent = 'Не вдалося відкрити пояснення. Перевірте GitHub-доступ і пароль ментора.';
       }
     });
 
