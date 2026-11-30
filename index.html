@@ -3595,7 +3595,7 @@ window.addEventListener('unhandledrejection', event => {
     async function unlockMentorMaterials() {
       const passwordInput = document.getElementById('mentorVaultPassword');
       const error = document.getElementById('mentorErrorMsg');
-      const password = passwordInput.value;
+      const password = passwordInput.value.trim();
       error.style.display = 'none';
       try {
         const solutions = {};
