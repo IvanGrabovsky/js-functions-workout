@@ -1964,12 +1964,12 @@ window.addEventListener('unhandledrejection', event => {
       <div class="mentor-body">
         <!-- Auth Section -->
         <div id="mentorAuthSection">
-          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">Підтвердьте роль викладача через GitHub, щоб відкрити аналітику:</p>
-          <div style="display:flex; gap:8px;">
-            <button type="button" id="mentorGithubCheckBtn" class="btn-pill btn-pill-primary">Перевірити доступ через GitHub</button>
-
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">Введіть спільний пароль ментора, щоб одразу відкрити рішення та пояснення:</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="mentorVaultPassword" type="password" autocomplete="current-password" placeholder="Пароль ментора" aria-label="Спільний пароль ментора">
+            <button type="button" id="mentorUnlockBtn" class="btn-pill btn-pill-primary">Відкрити матеріали</button>
           </div>
-          <div id="mentorErrorMsg" style="color:var(--color-rose); font-size:12.5px; margin-top:8px; display:none;">Потрібен GitHub акаунт викладача.</div>
+          <div id="mentorErrorMsg" role="status" style="color:var(--color-rose); font-size:12.5px; margin-top:8px; display:none;"></div>
         </div>
 
         <!-- Dashboard Section (Two Distinct Tabs) -->
@@ -1978,17 +1978,13 @@ window.addEventListener('unhandledrejection', event => {
             <strong>Рішення ментора</strong>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
               <select id="mentorSolutionTask" aria-label="Завдання для перегляду рішення" style="flex:1; min-width:220px;"></select>
-              <input id="mentorVaultPassword" type="password" autocomplete="current-password" placeholder="Пароль зі сховища" aria-label="Пароль зі сховища ментора">
-              <button type="button" id="mentorShowSolutionBtn" class="btn-pill btn-pill-primary">Показати рішення</button>
+
             </div>
             <p id="mentorSolutionStatus" role="status"></p>
             <pre id="mentorSolutionCode" style="white-space:pre-wrap; overflow:auto; max-height:320px;"></pre>
             <div style="margin-top:12px;">
               <strong>Пояснення ментора</strong>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                <button type="button" id="mentorShowExplanationBtn" class="btn-pill btn-pill-outline">Показати пояснення</button>
-              </div>
-              <p id="mentorExplanationStatus" role="status" style="white-space:pre-wrap; line-height:1.6;">Використовується той самий пароль ментора, що й для рішень.</p>
+              <p id="mentorExplanationStatus" role="status" style="white-space:pre-wrap; line-height:1.6;"></p>
               <p id="mentorSolutionExplanation" role="status" style="white-space:pre-wrap; line-height:1.6;"></p>
             </div>
           </section>
@@ -3593,57 +3589,55 @@ window.addEventListener('unhandledrejection', event => {
         mentorTaskSelect.appendChild(option);
       }
     }
-    document.getElementById('mentorShowSolutionBtn')?.addEventListener('click', async () => {
-      const status = document.getElementById('mentorSolutionStatus');
-      const output = document.getElementById('mentorSolutionCode');
-      output.textContent = '';
-      if (!(await campAuth.confirmTeacher())) {
-        status.textContent = 'Підтвердіть вхід через GitHub акаунт викладача.';
-        return;
-      }
-      try {
-        const password = document.getElementById('mentorVaultPassword').value;
-        const taskId = mentorTaskSelect.value;
-        output.textContent = await decryptMentorVaultEntry(ENCRYPTED_SOLUTIONS?.[taskId], password);
-        status.textContent = 'Еталонне рішення розшифровано для цієї сесії.';
-      } catch {
-        output.textContent = '';
-        status.textContent = 'Не вдалося розшифрувати рішення. Перевірте пароль зі сховища.';
-      }
-    });
+    let decryptedMentorSolutions = null;
+    let decryptedMentorExplanations = null;
 
-    document.getElementById('mentorShowExplanationBtn')?.addEventListener('click', async () => {
-      const status = document.getElementById('mentorExplanationStatus');
-      const explanation = document.getElementById('mentorSolutionExplanation');
-      status.textContent = '';
-      explanation.textContent = '';
-      if (!(await campAuth.confirmTeacher())) {
-        status.textContent = 'Підтвердіть вхід через GitHub акаунт викладача.';
-        return;
-      }
+    async function unlockMentorMaterials() {
+      const passwordInput = document.getElementById('mentorVaultPassword');
+      const error = document.getElementById('mentorErrorMsg');
+      const password = passwordInput.value;
+      error.style.display = 'none';
       try {
-        const taskId = mentorTaskSelect.value;
-        const password = document.getElementById('mentorVaultPassword').value;
+        const solutions = {};
+        for (const [id, payload] of Object.entries(ENCRYPTED_SOLUTIONS || {})) {
+          solutions[id] = await decryptMentorVaultEntry(payload, password);
+        }
         if (!encryptedMentorExplanations) {
           encryptedMentorExplanations = (await import('./mentor-explanations.js')).ENCRYPTED_EXPLANATIONS;
         }
-        explanation.textContent = await decryptMentorVaultEntry(encryptedMentorExplanations?.[taskId], password);
-        status.textContent = 'Пояснення ментора розшифровано для цієї сесії.';
-      } catch {
-        status.textContent = 'Не вдалося відкрити пояснення. Перевірте GitHub-доступ і пароль ментора.';
-      }
-    });
+        const explanations = {};
+        for (const [id, payload] of Object.entries(encryptedMentorExplanations || {})) {
+          explanations[id] = await decryptMentorVaultEntry(payload, password);
+        }
+        if (!Object.keys(solutions).length || !Object.keys(explanations).length) throw new Error('Матеріали відсутні');
 
-    document.getElementById('mentorGithubCheckBtn')?.addEventListener('click', async () => {
-      if (!campAuth.hasSession()) { loginWithGitHub(); return; }
-      const allowed = await campAuth.confirmTeacher();
-      if (!allowed) { document.getElementById('mentorErrorMsg').style.display = 'block'; return; }
-      document.getElementById('mentorAuthSection').style.display = 'none';
-      document.getElementById('mentorDashboardSection').style.display = 'block';
-      renderTeacherMatrix();
-      renderMentorPracticeDashboard();
-      renderMentorCertDashboard();
+        decryptedMentorSolutions = solutions;
+        decryptedMentorExplanations = explanations;
+        document.getElementById('mentorAuthSection').style.display = 'none';
+        document.getElementById('mentorDashboardSection').style.display = 'block';
+        renderMentorMaterials();
+        renderTeacherMatrix();
+        renderMentorPracticeDashboard();
+        renderMentorCertDashboard();
+      } catch {
+        error.textContent = 'Не вдалося відкрити матеріали. Перевірте пароль ментора.';
+        error.style.display = 'block';
+      }
+    }
+
+    function renderMentorMaterials() {
+      const taskId = mentorTaskSelect?.value;
+      document.getElementById('mentorSolutionCode').textContent = decryptedMentorSolutions?.[taskId] || 'Рішення для цього завдання відсутнє.';
+      document.getElementById('mentorSolutionStatus').textContent = 'Еталонне рішення';
+      document.getElementById('mentorSolutionExplanation').textContent = decryptedMentorExplanations?.[taskId] || 'Пояснення для цього завдання відсутнє.';
+      document.getElementById('mentorExplanationStatus').textContent = 'Пояснення ментора';
+    }
+
+    document.getElementById('mentorUnlockBtn')?.addEventListener('click', unlockMentorMaterials);
+    document.getElementById('mentorVaultPassword')?.addEventListener('keydown', event => {
+      if (event.key === 'Enter') unlockMentorMaterials();
     });
+    mentorTaskSelect?.addEventListener('change', renderMentorMaterials);
 
     // Toggle Mentor Tabs
     document.getElementById('mentorTabBtnMatrix')?.addEventListener('click', () => {
