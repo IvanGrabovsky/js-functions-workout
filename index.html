@@ -2159,7 +2159,7 @@ window.addEventListener('unhandledrejection', event => {
 
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
               <div style="font-size:13.5px; color:var(--text-muted);">
-                Офіційний протокол підсумкових сертифікаційних тестувань:
+                Журнал спроб підсумкового тесту. Оцінки без серверної перевірки — самозвіт:
               </div>
               <div style="display:flex; gap:8px;">
                 <button class="btn-pill btn-pill-outline" id="refreshCertExamRecordsBtn" style="padding:6px 16px; font-size:12.5px;">🔄 Оновити</button>
@@ -4139,20 +4139,72 @@ window.addEventListener('unhandledrejection', event => {
       renderCertRecordsToUI(localList);
     }
 
+    function getCertScore(item) {
+      const value = Number(item.score ?? item.passedCount ?? 0);
+      return Number.isFinite(value) ? Math.max(0, value) : 0;
+    }
+
+    function getCertTotal(item) {
+      const value = Number(item.totalTasks ?? item.total ?? 10);
+      return Number.isFinite(value) && value > 0 ? value : 10;
+    }
+
+    function getCertPercent(item) {
+      const value = Number(item.pct ?? item.percent);
+      return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : Math.round((getCertScore(item) / getCertTotal(item)) * 100);
+    }
+
+    function parseCertDate(value) {
+      if (value === null || value === undefined || value === '') return null;
+      if (typeof value === 'number' || /^\d{10,13}$/.test(String(value).trim())) {
+        const numeric = Number(value);
+        const date = new Date(numeric < 1_000_000_000_000 ? numeric * 1000 : numeric);
+        return Number.isNaN(date.getTime()) ? null : date;
+      }
+
+      const text = String(value).trim();
+      let date = new Date(text);
+      if (!Number.isNaN(date.getTime())) return date;
+
+      const localized = text.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (!localized) return null;
+      date = new Date(Number(localized[3]), Number(localized[2]) - 1, Number(localized[1]), Number(localized[4] || 0), Number(localized[5] || 0), Number(localized[6] || 0));
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function getCertDateLabel(item) {
+      for (const value of [item.timestamp, item.date, item.createdAt, item.completedAt]) {
+        const date = parseCertDate(value);
+        if (date) return date.toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+      return '—';
+    }
+
+    function getCertDurationSeconds(item) {
+      const value = Number(item.durationSec ?? item.totalElapsedSeconds ?? item.durationSeconds ?? 0);
+      return Number.isFinite(value) ? Math.max(0, value) : 0;
+    }
+
+    function getCertDurationLabel(item) {
+      if (item.durationFormatted) return String(item.durationFormatted);
+      const seconds = Math.round(getCertDurationSeconds(item));
+      return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+
     function renderCertRecordsToUI(list) {
       document.getElementById('statCertAttempts').textContent = list.length;
 
-      let totalScore = 0;
+      let totalPercent = 0;
       let totalSec = 0;
       let totalInf = 0;
 
       list.forEach(item => {
-        totalScore += (item.score || 0);
-        totalSec += (item.durationSec || item.totalElapsedSeconds || 0);
-        totalInf += (item.infractions || 0);
+        totalPercent += getCertPercent(item);
+        totalSec += getCertDurationSeconds(item);
+        totalInf += Number(item.infractions) || 0;
       });
 
-      const avgScore = list.length ? Math.round((totalScore / (list.length * 10)) * 100) : 0;
+      const avgScore = list.length ? Math.round(totalPercent / list.length) : 0;
       document.getElementById('statCertAvgScore').textContent = avgScore + '%';
 
       const avgSec = list.length ? Math.round(totalSec / list.length) : 0;
@@ -4172,14 +4224,18 @@ window.addEventListener('unhandledrejection', event => {
       }
 
       list.forEach(item => {
-        const passed = (item.score || 0) >= 8;
-        const dateStr = item.date ? new Date(item.date).toLocaleDateString([], { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '-';
-        const certVerifiedTag = item.student?.isVerified
-          ? ' <span style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-size:10px; font-weight:700; padding:1px 5px; border-radius:9999px;">✓ GitHub</span>'
-          : '';
+        const score = getCertScore(item);
+        const total = getCertTotal(item);
+        const percent = getCertPercent(item);
+        const passed = score >= Math.ceil(total * 0.8);
+        const verified = item.verified === true && item.isCertified === true;
+        const statusLabel = verified
+          ? '🟢 Підтверджено'
+          : passed ? '🟡 Самозвіт (не перевірено)' : '🔴 Самозвіт нижче порогу';
+        const statusColor = verified ? 'var(--color-primary)' : passed ? 'var(--color-amber)' : 'var(--color-rose)';
         const ghUser = item.student?.github || item.githubLogin;
         const gh = ghUser
-          ? `<a href="https://github.com/${ghUser}" target="_blank" style="color:var(--color-primary); text-decoration:none;">@${ghUser}</a>${certVerifiedTag}`
+          ? `<a href="https://github.com/${ghUser}" target="_blank" style="color:var(--color-primary); text-decoration:none;">@${ghUser}</a>`
           : '-';
         const stName = item.student?.surname ? `${escapeHtml(item.student.surname)} ${escapeHtml(item.student.name)}` : escapeHtml(item.studentName || 'Студент');
         const stGroup = item.student?.group || 'Загальна';
@@ -4190,14 +4246,14 @@ window.addEventListener('unhandledrejection', event => {
           <td style="font-weight:700; color:#fff;">${stName}${courseBadge}</td>
           <td>${gh}</td>
           <td><span class="pill-badge" style="padding:2px 8px; font-size:11px;">${escapeHtml(stGroup)}</span></td>
-          <td style="color:var(--text-dim); font-size:12px;">${dateStr}</td>
-          <td style="font-weight:700; color:${passed ? 'var(--color-primary)' : 'var(--color-rose)'};">${item.score || 0} / 10 (${item.pct || (item.score || 0) * 10}%)</td>
+          <td style="color:var(--text-dim); font-size:12px;">${getCertDateLabel(item)}</td>
+          <td style="font-weight:700; color:${statusColor};">${score} / ${total} (${percent}%)</td>
           <td>
-            <span class="pill-badge" style="${passed ? 'background:rgba(62,207,142,0.15); color:var(--color-primary); border-color:rgba(62,207,142,0.3);' : 'background:rgba(248,113,113,0.15); color:var(--color-rose); border-color:rgba(248,113,113,0.3);'}">
-              ${passed ? '🟢 Складено' : '🔴 Не складено'}
+            <span class="pill-badge" style="${verified ? 'background:rgba(62,207,142,0.15); color:var(--color-primary); border-color:rgba(62,207,142,0.3);' : passed ? 'background:rgba(245,158,11,0.15); color:var(--color-amber); border-color:rgba(245,158,11,0.3);' : 'background:rgba(248,113,113,0.15); color:var(--color-rose); border-color:rgba(248,113,113,0.3);'}">
+              ${statusLabel}
             </span>
           </td>
-          <td style="font-family:var(--font-mono);">${item.durationFormatted || '00:00'}</td>
+          <td style="font-family:var(--font-mono);">${getCertDurationLabel(item)}</td>
           <td style="color:${(item.infractions || 0) > 0 ? 'var(--color-amber)' : 'var(--text-dim)'}; font-weight:${(item.infractions || 0) > 0 ? '700' : 'normal'};">
             ${(item.infractions || 0) > 0 ? '⚠️ ' + item.infractions : '0'}
           </td>
