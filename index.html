@@ -2054,7 +2054,7 @@ window.addEventListener('unhandledrejection', event => {
               </div>
               <div class="mentor-stat-card">
                 <div class="mentor-stat-val" id="matrixCertifiedCount">0</div>
-                <div class="mentor-stat-label">Отримали сертифікат</div>
+                <div class="mentor-stat-label">Заявлений результат 8+/10</div>
               </div>
             </div>
 
@@ -2079,13 +2079,14 @@ window.addEventListener('unhandledrejection', event => {
                     <th>Цикли (Loops)</th>
                     <th>Масиви (Arrays)</th>
                     <th>Функції & DOM</th>
+                    <th>Рядки (Strings)</th>
                     <th style="text-align:center;">Загальний прогрес</th>
                     <th style="text-align:right;">Остання дія</th>
                   </tr>
                 </thead>
                 <tbody id="teacherMatrixBody">
                   <tr>
-                    <td colspan="6" style="padding:20px; text-align:center; color:var(--text-dim);">Завантаження матриці...</td>
+                    <td colspan="7" style="padding:20px; text-align:center; color:var(--text-dim);">Завантаження матриці...</td>
                   </tr>
                 </tbody>
               </table>
@@ -3825,7 +3826,7 @@ window.addEventListener('unhandledrejection', event => {
       const totalStudentsEl = document.getElementById('matrixTotalStudents');
       if (totalStudentsEl) totalStudentsEl.textContent = students.length;
 
-      let certifiedCount = 0;
+      let reportedPassCount = 0;
       let totalPercentsSum = 0;
       let studentsWithData = 0;
 
@@ -3833,23 +3834,23 @@ window.addEventListener('unhandledrejection', event => {
         const loopsPct = s.modules?.loops?.percent || 0;
         const arrPct = s.modules?.arrays?.percent || 0;
         const fnPct = s.modules?.functions?.percent || 0;
-        const avg = Math.round((loopsPct + arrPct + fnPct) / 3);
+        const stringsPct = s.modules?.strings?.percent || 0;
+        const avg = Math.round((loopsPct + arrPct + fnPct + stringsPct) / 4);
         totalPercentsSum += avg;
-        if (loopsPct > 0 || arrPct > 0 || fnPct > 0) studentsWithData++;
+        if (loopsPct > 0 || arrPct > 0 || fnPct > 0 || stringsPct > 0) studentsWithData++;
 
-        if (s.exams?.loops?.isCertified || s.exams?.arrays?.isCertified || s.exams?.functions?.isCertified) {
-          certifiedCount++;
-        }
+        const exams = [s.exams?.loops, s.exams?.arrays, s.exams?.functions, s.exams?.strings];
+        if (exams.some(exam => exam && Number(exam.score) >= Math.ceil((Number(exam.total) || 10) * 0.8))) reportedPassCount++;
       });
 
       const platformAvg = studentsWithData ? Math.round(totalPercentsSum / studentsWithData) : 0;
       const avgProgEl = document.getElementById('matrixAvgProgress');
       if (avgProgEl) avgProgEl.textContent = `${platformAvg}%`;
       const certCountEl = document.getElementById('matrixCertifiedCount');
-      if (certCountEl) certCountEl.textContent = certifiedCount;
+      if (certCountEl) certCountEl.textContent = reportedPassCount;
 
       if (!filtered || filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="padding:24px; text-align:center; color:#9ba1b0;">Студентів не знайдено.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="padding:24px; text-align:center; color:#9ba1b0;">Студентів не знайдено.</td></tr>';
         return;
       }
 
@@ -3867,9 +3868,12 @@ window.addEventListener('unhandledrejection', event => {
           const pct = modData ? (modData.percent || 0) : 0;
           let examTag = '';
           if (examData) {
-            const isCert = examData.isCertified || (examData.score >= 8);
-            const color = isCert ? '#10b981' : '#ef4444';
-            examTag = `<div style="font-size:10.5px; margin-top:3px; color:${color}; font-weight:700;">${isCert ? '🟢' : '🔴'} Іспит: ${examData.score}/${examData.total || 10}</div>`;
+            const total = Number(examData.total) || 10;
+            const reportedPass = Number(examData.score) >= Math.ceil(total * 0.8);
+            const verifiedPass = examData.verified === true && examData.isCertified === true;
+            const color = verifiedPass ? '#10b981' : reportedPass ? '#f59e0b' : '#ef4444';
+            const status = verifiedPass ? 'підтверджено' : reportedPass ? 'самозвіт' : 'нижче порогу';
+            examTag = `<div style="font-size:10.5px; margin-top:3px; color:${color}; font-weight:700;">${verifiedPass ? '🟢' : reportedPass ? '🟡' : '🔴'} Іспит: ${escapeHtml(examData.score)}/${escapeHtml(total)} (${status})</div>`;
           } else {
             examTag = '<div style="font-size:10.5px; margin-top:3px; color:#64748b;">⏳ Іспит не складався</div>';
           }
@@ -3888,11 +3892,13 @@ window.addEventListener('unhandledrejection', event => {
         const loopsCell = formatModuleCell(s.modules?.loops, s.exams?.loops);
         const arraysCell = formatModuleCell(s.modules?.arrays, s.exams?.arrays);
         const funcsCell = formatModuleCell(s.modules?.functions, s.exams?.functions);
+        const stringsCell = formatModuleCell(s.modules?.strings, s.exams?.strings);
 
         const lPct = s.modules?.loops?.percent || 0;
         const aPct = s.modules?.arrays?.percent || 0;
         const fPct = s.modules?.functions?.percent || 0;
-        const overallPct = Math.round((lPct + aPct + fPct) / 3);
+        const stringsPct = s.modules?.strings?.percent || 0;
+        const overallPct = Math.round((lPct + aPct + fPct + stringsPct) / 4);
 
         const lastActiveStr = s.lastActive
           ? new Date(s.lastActive).toLocaleDateString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -3919,6 +3925,7 @@ window.addEventListener('unhandledrejection', event => {
           <td style="padding:10px 8px;">${loopsCell}</td>
           <td style="padding:10px 8px;">${arraysCell}</td>
           <td style="padding:10px 8px;">${funcsCell}</td>
+          <td style="padding:10px 8px;">${stringsCell}</td>
           <td style="padding:10px 8px; text-align:center;">
             <div style="font-size:14px; font-weight:800; color:var(--color-primary, #6366f1);">${overallPct}%</div>
             <div style="font-size:10px; color:#9ba1b0;">середній бал</div>
@@ -3944,35 +3951,50 @@ window.addEventListener('unhandledrejection', event => {
       }
 
       const rows = [
-        ['Студент', 'GitHub', 'Цикли_Вирішено', 'Цикли_%', 'Цикли_Іспит', 'Масиви_Вирішено', 'Масиви_%', 'Масиви_Іспит', 'Функції_Вирішено', 'Функції_%', 'Функції_Іспит', 'Загальний_%', 'Остання_активність']
+        ['Студент', 'GitHub', 'Цикли_Вирішено', 'Цикли_%', 'Цикли_Іспит', 'Масиви_Вирішено', 'Масиви_%', 'Масиви_Іспит', 'Функції_Вирішено', 'Функції_%', 'Функції_Іспит', 'Рядки_Вирішено', 'Рядки_%', 'Рядки_Іспит', 'Загальний_%', 'Остання_активність']
       ];
+
+      const formatExamExport = exam => {
+        if (!exam) return 'Не складався';
+        const total = Number(exam.total) || 10;
+        const status = exam.verified === true && exam.isCertified === true
+          ? 'Підтверджено'
+          : Number(exam.score) >= Math.ceil(total * 0.8) ? 'Самозвіт 8+/10' : 'Самозвіт нижче порогу';
+        return `${exam.score}/${total} (${status})`;
+      };
 
       cachedMatrixStudents.forEach(s => {
         const lMod = s.modules?.loops;
         const aMod = s.modules?.arrays;
         const fMod = s.modules?.functions;
+        const stringsMod = s.modules?.strings;
 
         const lExam = s.exams?.loops;
         const aExam = s.exams?.arrays;
         const fExam = s.exams?.functions;
+        const stringsExam = s.exams?.strings;
 
         const lPct = lMod?.percent || 0;
         const aPct = aMod?.percent || 0;
         const fPct = fMod?.percent || 0;
-        const overall = Math.round((lPct + aPct + fPct) / 3);
+        const stringsPct = stringsMod?.percent || 0;
+        const overall = Math.round((lPct + aPct + fPct + stringsPct) / 4);
 
         rows.push([
           s.studentName || '',
           s.githubLogin ? `@${s.githubLogin}` : '',
           lMod ? `${lMod.solved}/${lMod.total}` : '0',
           `${lPct}%`,
-          lExam ? `${lExam.score}/${lExam.total} (${lExam.isCertified ? 'Сертифіковано' : 'Не складено'})` : 'Не складався',
+          formatExamExport(lExam),
           aMod ? `${aMod.solved}/${aMod.total}` : '0',
           `${aPct}%`,
-          aExam ? `${aExam.score}/${aExam.total} (${aExam.isCertified ? 'Сертифіковано' : 'Не складено'})` : 'Не складався',
+          formatExamExport(aExam),
           fMod ? `${fMod.solved}/${fMod.total}` : '0',
           `${fPct}%`,
-          fExam ? `${fExam.score}/${fExam.total} (${fExam.isCertified ? 'Сертифіковано' : 'Не складено'})` : 'Не складався',
+          formatExamExport(fExam),
+          stringsMod ? `${stringsMod.solved}/${stringsMod.total}` : '0',
+          `${stringsPct}%`,
+          formatExamExport(stringsExam),
           `${overall}%`,
           s.lastActive || ''
         ]);
