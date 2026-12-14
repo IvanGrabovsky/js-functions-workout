@@ -352,6 +352,21 @@
       background: #171a20;
     }
 
+    .module-picker-meta {
+      grid-column: 2;
+      min-width: 0;
+      margin-top: -6px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .module-picker-meta strong {
+      color: var(--color-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
     [data-theme="light"] .module-picker-bar select {
       color: #0f172a;
       background-color: #ffffff;
@@ -372,74 +387,13 @@
 
     @media (max-width: 640px) {
       .module-picker-bar { grid-template-columns: 1fr; gap: 6px; }
+      .module-picker-meta { grid-column: 1; margin-top: 2px; }
     }
 
     @media (max-width: 1024px) {
       .trainer-layout {
         grid-template-columns: 1fr;
       }
-    }
-
-    /* Part Switcher Group (Supabase Segmented Cards) */
-    .part-switcher-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .part-switcher-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      gap: 5px;
-      padding: 12px 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      color: var(--text-main);
-    }
-
-    .part-switcher-btn:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(255, 255, 255, 0.15);
-    }
-
-    .part-switcher-btn.active {
-      background: #242424;
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 1px var(--color-primary);
-    }
-
-    .part-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-    }
-
-    .part-badge {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--color-primary);
-    }
-
-    .part-count {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .part-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #fff;
-      line-height: 1.35;
     }
 
     /* Task Pills */
@@ -1187,22 +1141,6 @@
       color: #1e293b !important;
     }
 
-    [data-theme="light"] .part-switcher-btn {
-      background: #f8fafc !important;
-      border: 1px solid #cbd5e1 !important;
-      color: #0f172a !important;
-    }
-
-    [data-theme="light"] .part-switcher-btn:hover {
-      background: #f1f5f9 !important;
-      border-color: #10b981 !important;
-    }
-
-    [data-theme="light"] .part-switcher-btn.active {
-      background: #ecfdf5 !important;
-      border: 1px solid #10b981 !important;
-      box-shadow: 0 0 0 1px #10b981 !important;
-    }
 
     [data-theme="light"] .part-badge {
       color: #059669 !important;
@@ -1517,7 +1455,7 @@
       <div class="module-picker-bar">
         <label for="moduleSelect">Частина модуля</label>
         <select id="moduleSelect" aria-label="Оберіть частину модуля"></select>
-        <div class="part-switcher-group" id="partSwitcherGroup" style="display:none;"></div>
+        <div class="module-picker-meta" id="modulePickerMeta" aria-live="polite"></div>
       </div>
       <div class="trainer-layout">
         <!-- Sidebar -->
@@ -2953,65 +2891,38 @@ window.addEventListener('unhandledrejection', event => {
     // ==========================================
     const moduleSelect = document.getElementById('moduleSelect');
     function renderPartSwitcher() {
-      const switcher = document.getElementById('partSwitcherGroup');
-      if (switcher) {
-        switcher.innerHTML = '';
-        MODULES.forEach(mod => {
-          const mTasks = ALL_TASKS.filter(t => t.moduleIdx === mod.idx);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'part-switcher-btn' + (mod.idx === currentModuleIdx ? ' active' : '');
-          btn.dataset.modIdx = mod.idx;
-          btn.innerHTML = '<div class="part-header">' +
-            '<span class="part-badge">Частина ' + mod.idx + '</span>' +
-            '<span class="part-count">' + mTasks.length + ' завдань</span>' +
-          '</div>' +
-          '<div class="part-title">' + (mod.shortTitle || mod.title) + '</div>';
-
-          btn.addEventListener('click', () => {
-            currentModuleIdx = mod.idx;
-            updatePartSwitcherActive();
-            renderTaskPills();
-            const firstTask = ALL_TASKS.find(t => t.moduleIdx === currentModuleIdx);
-            if (firstTask) selectTask(firstTask);
-          });
-          switcher.appendChild(btn);
-        });
-      }
-
       if (moduleSelect) {
         moduleSelect.innerHTML = '';
         MODULES.forEach(mod => {
           const opt = document.createElement('option');
           opt.value = mod.idx;
-          opt.textContent = mod.title;
+          const taskCount = ALL_TASKS.filter(task => task.moduleIdx === mod.idx).length;
+          opt.textContent = `Частина ${mod.idx} · ${mod.shortTitle || mod.title} · ${taskCount} завдань`;
           if (mod.idx === currentModuleIdx) opt.selected = true;
           moduleSelect.appendChild(opt);
         });
       }
+      updateModulePickerMeta();
     }
 
     moduleSelect?.addEventListener('change', () => {
       const selectedModuleIdx = Number(moduleSelect.value);
       if (!MODULES.some(mod => mod.idx === selectedModuleIdx)) return;
       currentModuleIdx = selectedModuleIdx;
-      updatePartSwitcherActive();
+      updateModulePickerMeta();
       renderTaskPills();
       const firstTask = ALL_TASKS.find(task => task.moduleIdx === currentModuleIdx);
       if (firstTask) selectTask(firstTask);
     });
 
-    function updatePartSwitcherActive() {
-      const btns = document.querySelectorAll('.part-switcher-btn');
-      btns.forEach(btn => {
-        const mIdx = parseInt(btn.dataset.modIdx, 10);
-        if (mIdx === currentModuleIdx) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
-      });
+    function updateModulePickerMeta() {
       if (moduleSelect) moduleSelect.value = currentModuleIdx;
+      const module = MODULES.find(mod => mod.idx === currentModuleIdx);
+      const meta = document.getElementById('modulePickerMeta');
+      if (module && meta) {
+        const taskCount = ALL_TASKS.filter(task => task.moduleIdx === module.idx).length;
+        meta.innerHTML = `<strong>Частина ${module.idx} · ${taskCount} завдань</strong><br>${module.desc}`;
+      }
     }
 
     function renderTaskPills() {
@@ -3036,7 +2947,7 @@ window.addEventListener('unhandledrejection', event => {
       currentTask = task;
       currentModuleIdx = task.moduleIdx;
       if (moduleSelect) moduleSelect.value = currentModuleIdx;
-      updatePartSwitcherActive();
+      updateModulePickerMeta();
 
       document.getElementById('activeTaskIdBadge').textContent = task.id + ' • ' + task.level;
       document.getElementById('activeTaskTitle').textContent = task.name + ' — ' + task.title;
