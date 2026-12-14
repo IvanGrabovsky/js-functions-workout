@@ -12,8 +12,11 @@
  * - Поверніть новий масив.
  */
 export function customMap(arr, callback) {
-  // Реалізуйте аналог Array.prototype.map
-  return undefined;
+  const result = [];
+  for (let i = 0; i < arr.length; i++) {
+    result.push(callback(arr[i], i, arr));
+  }
+  return result;
 }
 
 /**
@@ -25,8 +28,11 @@ export function customMap(arr, callback) {
  * - Поверніть новий масив.
  */
 export function customFilter(arr, predicate) {
-  // Реалізуйте аналог Array.prototype.filter
-  return undefined;
+  const result = [];
+  for (let i = 0; i < arr.length; i++) {
+    if (predicate(arr[i], i, arr)) result.push(arr[i]);
+  }
+  return result;
 }
 
 /**
@@ -38,8 +44,19 @@ export function customFilter(arr, predicate) {
  * - Поверніть результат акумуляції.
  */
 export function customReduce(arr, callback, initialValue) {
-  // Реалізуйте аналог Array.prototype.reduce
-  return undefined;
+  if (arguments.length >= 3) {
+    let accumulator = initialValue;
+    for (let i = 0; i < arr.length; i++) {
+      accumulator = callback(accumulator, arr[i], i, arr);
+    }
+    return accumulator;
+  }
+  if (arr.length === 0) return undefined;
+  let accumulator = arr[0];
+  for (let i = 1; i < arr.length; i++) {
+    accumulator = callback(accumulator, arr[i], i, arr);
+  }
+  return accumulator;
 }
 
 /**
@@ -50,8 +67,7 @@ export function customReduce(arr, callback, initialValue) {
  * - Послідовно застосуйте кожну функцію через reduce зліва направо.
  */
 export function pipe(...functions) {
-  // Реалізуйте конвеєр функцій
-  return undefined;
+  return initialValue => functions.reduce((value, fn) => fn(value), initialValue);
 }
 
 /**
@@ -62,8 +78,7 @@ export function pipe(...functions) {
  * - Поверніть результат.
  */
 export function compose(...functions) {
-  // Реалізуйте композицію справа наліво
-  return undefined;
+  return initialValue => functions.reduceRight((value, fn) => fn(value), initialValue);
 }
 
 /**
@@ -73,8 +88,7 @@ export function compose(...functions) {
  * - Поверніть функцію a => b => fn(a, b).
  */
 export function curryTwo(fn) {
-  // Карруйте функцію двох аргументів
-  return undefined;
+  return a => b => fn(a, b);
 }
 
 /**
@@ -85,8 +99,13 @@ export function curryTwo(fn) {
  * - Якщо немає — обчисліть, збережіть у кеш і поверніть.
  */
 export function memoizeUnary(fn) {
-  // Реалізуйте мемоізацію результатів
-  return undefined;
+  const cache = new Map();
+  return arg => {
+    if (cache.has(arg)) return cache.get(arg);
+    const result = fn(arg);
+    cache.set(arg, result);
+    return result;
+  };
 }
 
 /**
@@ -98,8 +117,9 @@ export function memoizeUnary(fn) {
  * - Рекурсивний виклик: n * factorial(n - 1).
  */
 export function factorialRecursive(n) {
-  // Обчисліть факторіал рекурсивно
-  return undefined;
+  if (n < 0) return null;
+  if (n <= 1) return 1;
+  return n * factorialRecursive(n - 1);
 }
 
 /**
@@ -110,8 +130,14 @@ export function factorialRecursive(n) {
  * - Розрахуйте значення циклом або рекурсією.
  */
 export function fibonacciRecursive(n) {
-  // Поверніть n-те число Фібоначчі
-  return undefined;
+  if (n <= 0) return 0;
+  if (n === 1) return 1;
+  let previous = 0;
+  let current = 1;
+  for (let i = 2; i <= n; i++) {
+    [previous, current] = [current, previous + current];
+  }
+  return current;
 }
 
 /**
@@ -122,8 +148,12 @@ export function fibonacciRecursive(n) {
  * - Рекурсивно розгортайте елементи, якщо вони є масивами.
  */
 export function deepFlattenRecursive(arr) {
-  // Рекурсивно вирівняйте масив
-  return undefined;
+  const result = [];
+  for (const item of arr) {
+    if (Array.isArray(item)) result.push(...deepFlattenRecursive(item));
+    else result.push(item);
+  }
+  return result;
 }
 
 /**
@@ -134,8 +164,12 @@ export function deepFlattenRecursive(arr) {
  * - Додайте value та суми всіх дітей у node.children.
  */
 export function sumNestedTree(node) {
-  // Обчисліть суму всіх вузлів дерева
-  return undefined;
+  if (!node || typeof node !== 'object') return 0;
+  let sum = typeof node.value === 'number' ? node.value : 0;
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) sum += sumNestedTree(child);
+  }
+  return sum;
 }
 
 /**
@@ -146,7 +180,14 @@ export function sumNestedTree(node) {
  * - Якщо ні — рекурсивно обійдіть усі вкладені об'єкти.
  */
 export function findInObjectRecursive(obj, targetKey) {
-  // Знайдіть ключ у вкладеному об'єкті
+  if (obj === null || typeof obj !== 'object') return undefined;
+  if (Object.prototype.hasOwnProperty.call(obj, targetKey)) return obj[targetKey];
+  for (const value of Object.values(obj)) {
+    if (value !== null && typeof value === 'object') {
+      const found = findInObjectRecursive(value, targetKey);
+      if (found !== undefined) return found;
+    }
+  }
   return undefined;
 }
 
@@ -159,8 +200,13 @@ export function findInObjectRecursive(obj, targetKey) {
  * - Згрупуйте елементи у відповідні масиви.
  */
 export function groupByKey(arr, keySelector) {
-  // Згрупуйте елементи за ключем
-  return undefined;
+  const result = {};
+  for (const item of arr) {
+    const key = String(keySelector(item));
+    if (!Object.prototype.hasOwnProperty.call(result, key)) result[key] = [];
+    result[key].push(item);
+  }
+  return result;
 }
 
 /**
@@ -172,8 +218,9 @@ export function groupByKey(arr, keySelector) {
  * - Поверніть [pass, fail].
  */
 export function partitionArray(arr, predicate) {
-  // Розділіть масив на дві групи
-  return undefined;
+  const pass = [], fail = [];
+  for (const item of arr) (predicate(item) ? pass : fail).push(item);
+  return [pass, fail];
 }
 
 /**
@@ -184,8 +231,12 @@ export function partitionArray(arr, predicate) {
  * - Поверніть результат або функцію накопичення.
  */
 export function curryDynamic(fn) {
-  // Реалізуйте авто-каррінг
-  return undefined;
+  const accumulated = [];
+  const next = (...args) => {
+    accumulated.push(...args);
+    return accumulated.length >= fn.length ? fn(...accumulated) : next;
+  };
+  return next;
 }
 
 /**
@@ -197,8 +248,9 @@ export function curryDynamic(fn) {
  * - Поверніть новий об'єкт.
  */
 export function mapObjectValues(obj, fn) {
-  // Трансформуйте значення об'єкта
-  return undefined;
+  const result = {};
+  for (const [key, value] of Object.entries(obj)) result[key] = fn(value, key);
+  return result;
 }
 
 /**
@@ -209,8 +261,11 @@ export function mapObjectValues(obj, fn) {
  * - Поверніть новий об'єкт.
  */
 export function filterObjectEntries(obj, predicate) {
-  // Відфільтруйте поля об'єкта
-  return undefined;
+  const result = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (predicate(value, key)) result[key] = value;
+  }
+  return result;
 }
 
 /**
@@ -221,8 +276,7 @@ export function filterObjectEntries(obj, predicate) {
  * - Поверніть функцію з рештою аргументів.
  */
 export function partialApply(fn, ...fixedArgs) {
-  // Реалізуйте часткове застосування аргументів
-  return undefined;
+  return (...remainingArgs) => fn(...fixedArgs, ...remainingArgs);
 }
 
 /**
@@ -234,8 +288,13 @@ export function partialApply(fn, ...fixedArgs) {
  * - Поверніть масив згрупованих масивів анаграм.
  */
 export function groupAnagramsFunction(words) {
-  // Згрупуйте анаграми в підмасиви
-  return undefined;
+  const groups = new Map();
+  for (const word of words) {
+    const key = [...word].sort().join('');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(word);
+  }
+  return [...groups.values()];
 }
 
 /**
@@ -246,8 +305,10 @@ export function groupAnagramsFunction(words) {
  * - Поверніть масив результатів fn(arr1[i], arr2[i]).
  */
 export function zipWith(fn, arr1, arr2) {
-  // Попарно зшийте два масиви
-  return undefined;
+  const result = [];
+  const length = Math.min(arr1.length, arr2.length);
+  for (let i = 0; i < length; i++) result.push(fn(arr1[i], arr2[i]));
+  return result;
 }
 
 /**
@@ -259,8 +320,11 @@ export function zipWith(fn, arr1, arr2) {
  * - Відсортуйте за алфавітом .sort() і поверніть результат.
  */
 export function cleanAndSortWordsFunction(text) {
-  // Очистіть, дедуплікуйте та відсортуйте слова
-  return undefined;
+  const words = text.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().toLowerCase()
+    .split(/\s+/).filter(Boolean);
+  const unique = [];
+  for (const word of words) if (!unique.includes(word)) unique.push(word);
+  return unique.sort();
 }
 
 /**
@@ -272,8 +336,13 @@ export function cleanAndSortWordsFunction(text) {
  * - Сформуйте рядок заголовків, роздільник з дефісів та рядки даних.
  */
 export function formatAsciiTableFunction(headers, rows) {
-  // Згенеруйте ASCII таблицю
-  return undefined;
+  const widths = headers.map((header, i) =>
+    Math.max(String(header).length, ...rows.map(row => String(row[i] ?? '').length)));
+  const formatRow = row => '| ' + row.map((value, i) => String(value).padEnd(widths[i])).join(' | ') + ' |';
+  const headerLine = formatRow(headers);
+  const separator = '|' + widths.map(width => '-'.repeat(width + 2)).join('|') + '|';
+  const dataLines = rows.map(row => formatRow(row));
+  return [headerLine, separator, ...dataLines].join('\n');
 }
 
 /**
@@ -285,8 +354,14 @@ export function formatAsciiTableFunction(headers, rows) {
  * - Поверніть індекс або -1.
  */
 export function binarySearchFunction(sortedArr, target) {
-  // Реалізуйте бінарний пошук
-  return undefined;
+  let low = 0, high = sortedArr.length - 1;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    if (sortedArr[mid] === target) return mid;
+    if (sortedArr[mid] < target) low = mid + 1;
+    else high = mid - 1;
+  }
+  return -1;
 }
 
 /**
@@ -297,8 +372,7 @@ export function binarySearchFunction(sortedArr, target) {
  * - Поверніть масив трансформованих елементів.
  */
 export function createBatchTransformer(...transformFns) {
-  // Поверніть пакетний перетворювач
-  return undefined;
+  return items => items.map(item => transformFns.reduce((value, fn) => fn(value), item));
 }
 
 /**
@@ -310,8 +384,20 @@ export function createBatchTransformer(...transformFns) {
  * - Поверніть фінальний об'єкт контексту.
  */
 export function createMiddlewarePipeline() {
-  // Реалізуйте конвеєр middleware
-  return undefined;
+  const middleware = [];
+  return {
+    use(fn) { middleware.push(fn); return this; },
+    run(context) {
+      let index = 0;
+      const next = () => {
+        if (index >= middleware.length) return;
+        const fn = middleware[index++];
+        fn(context, next);
+      };
+      next();
+      return context;
+    }
+  };
 }
 
 /**
@@ -323,8 +409,9 @@ export function createMiddlewarePipeline() {
  * - Поверніть об'єкт { result, durationMs: >= 0 }.
  */
 export function measureExecutionTime(fn, ...args) {
-  // Виміряйте час виконання функції
-  return undefined;
+  const start = Date.now();
+  const result = fn(...args);
+  return { result, durationMs: Math.max(0, Date.now() - start) };
 }
 
 /**
@@ -335,8 +422,19 @@ export function measureExecutionTime(fn, ...args) {
  * - Сповіщайте слухачів лише коли newValue !== oldValue.
  */
 export function createObservableValue(initialValue) {
-  // Реалізуйте реактивну змінну
-  return undefined;
+  let value = initialValue;
+  const listeners = [];
+  return {
+    get() { return value; },
+    set(newValue) {
+      if (newValue !== value) {
+        const oldValue = value;
+        value = newValue;
+        listeners.forEach(callback => callback(value, oldValue));
+      }
+    },
+    watch(callback) { listeners.push(callback); }
+  };
 }
 
 /**
@@ -347,8 +445,9 @@ export function createObservableValue(initialValue) {
  * - Поверніть результат або fallbackValue.
  */
 export function createSafeFallback(fn, fallbackValue) {
-  // Поверніть функцію з резервним значенням
-  return undefined;
+  return (...args) => {
+    try { return fn(...args); } catch (_) { return fallbackValue; }
+  };
 }
 
 /**
@@ -359,8 +458,14 @@ export function createSafeFallback(fn, fallbackValue) {
  * - Кешуйте результат для наступних викликів.
  */
 export function createLazyEvaluator(computeFn) {
-  // Реалізуйте відкладене обчислення
-  return undefined;
+  let evaluated = false, cached;
+  return {
+    value() {
+      if (!evaluated) { cached = computeFn(); evaluated = true; }
+      return cached;
+    },
+    isEvaluated() { return evaluated; }
+  };
 }
 
 /**
@@ -372,8 +477,11 @@ export function createLazyEvaluator(computeFn) {
  * - Поверніть кінцеве значення.
  */
 export function trampoline(fn) {
-  // Реалізуйте трамплін
-  return undefined;
+  return (...args) => {
+    let result = fn(...args);
+    while (typeof result === 'function') result = result();
+    return result;
+  };
 }
 
 /**
@@ -384,8 +492,18 @@ export function trampoline(fn) {
  * - Якщо ліміт перевищено — повертайте статус блокування.
  */
 export function createCircuitBreaker(fn, failureThreshold = 3) {
-  // Реалізуйте Circuit Breaker
-  return undefined;
+  let failures = 0;
+  return (...args) => {
+    if (failures >= failureThreshold) return 'Circuit Open: Service Unavailable';
+    try {
+      const result = fn(...args);
+      failures = 0;
+      return result;
+    } catch (_) {
+      failures++;
+      return 'Execution Failed';
+    }
+  };
 }
 
 /**
@@ -396,8 +514,21 @@ export function createCircuitBreaker(fn, failureThreshold = 3) {
  * - triggerHook послідовно пропускає payload крізь зареєстровані хуки.
  */
 export function createPluginManager() {
-  // Реалізуйте систему плагінів
-  return undefined;
+  const hooks = new Map();
+  const manager = {
+    registerPlugin(pluginObj) {
+      if (pluginObj && typeof pluginObj.install === 'function') pluginObj.install(manager);
+    },
+    addHook(hookName, fn) {
+      if (!hooks.has(hookName)) hooks.set(hookName, []);
+      hooks.get(hookName).push(fn);
+    },
+    triggerHook(hookName, payload) {
+      const hookFns = hooks.get(hookName) || [];
+      return hookFns.reduce((value, fn) => fn(value), payload);
+    }
+  };
+  return manager;
 }
 
 /**
@@ -409,8 +540,11 @@ export function createPluginManager() {
  * - Встановлюйте новий setTimeout.
  */
 export function createDebounce(fn, delayMs = 300) {
-  // Реалізуйте debounce декоратор
-  return undefined;
+  let timerId;
+  return (...args) => {
+    clearTimeout(timerId);
+    timerId = setTimeout(() => fn(...args), delayMs);
+  };
 }
 
 /**
@@ -421,8 +555,15 @@ export function createDebounce(fn, delayMs = 300) {
  * - Якщо Date.now() - lastCallTime >= intervalMs — виконуйте fn і оновлюйте час.
  */
 export function createThrottle(fn, intervalMs = 200) {
-  // Реалізуйте throttle декоратор
-  return undefined;
+  let lastCallTime = -Infinity;
+  return (...args) => {
+    const now = Date.now();
+    if (now - lastCallTime >= intervalMs) {
+      lastCallTime = now;
+      return fn(...args);
+    }
+    return null;
+  };
 }
 
 /**
@@ -434,8 +575,11 @@ export function createThrottle(fn, intervalMs = 200) {
  * - Обробіть об'єкти через рекурсивний прохід по ключах.
  */
 export function deepCloneObject(obj) {
-  // Створіть глибоку копію об'єкта
-  return undefined;
+  if (obj === null || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(item => deepCloneObject(item));
+  const clone = {};
+  for (const [key, value] of Object.entries(obj)) clone[key] = deepCloneObject(value);
+  return clone;
 }
 
 /**
@@ -447,8 +591,17 @@ export function deepCloneObject(obj) {
  * - Формуйте шлях через '/'. Якщо не знайдено — return null.
  */
 export function findFileInTree(treeNode, filename) {
-  // Знайдіть файл у дереві каталогів
-  return undefined;
+  if (!treeNode) return null;
+  if (treeNode.type === 'file') {
+    return treeNode.name === filename ? treeNode.name : null;
+  }
+  if (treeNode.type === 'dir') {
+    for (const child of treeNode.children || []) {
+      const found = findFileInTree(child, filename);
+      if (found) return treeNode.name + '/' + found;
+    }
+  }
+  return null;
 }
 
 /**
@@ -460,8 +613,10 @@ export function findFileInTree(treeNode, filename) {
  * - Поверніть результуючий масив.
  */
 export function zipArraysWith(arr1, arr2, combineFn) {
-  // Об'єднайте масиви попарно за допомогою функції
-  return undefined;
+  const length = Math.min(arr1.length, arr2.length);
+  const result = [];
+  for (let i = 0; i < length; i++) result.push(combineFn(arr1[i], arr2[i]));
+  return result;
 }
 
 /**
@@ -473,8 +628,13 @@ export function zipArraysWith(arr1, arr2, combineFn) {
  * - dequeue видаляє та повертає перший елемент.
  */
 export function createPriorityQueue() {
-  // Реалізуйте чергу з пріоритетом
-  return undefined;
+  const items = [];
+  return {
+    enqueue(item, priority) { items.push({ item, priority }); items.sort((a, b) => a.priority - b.priority); },
+    dequeue() { return items.shift()?.item; },
+    peek() { return items.length ? items[0].item : undefined; },
+    isEmpty() { return items.length === 0; }
+  };
 }
 
 /**
@@ -486,8 +646,25 @@ export function createPriorityQueue() {
  * - emit передає payload усім активним обробникам.
  */
 export function createEventBus() {
-  // Реалізуйте шину подій з підтримкою once
-  return undefined;
+  const handlers = new Map();
+  return {
+    on(event, fn) {
+      if (!handlers.has(event)) handlers.set(event, []);
+      handlers.get(event).push(fn);
+    },
+    once(event, fn) {
+      const wrapped = payload => {
+        const list = handlers.get(event);
+        if (list) handlers.set(event, list.filter(handler => handler !== wrapped));
+        fn(payload);
+      };
+      if (!handlers.has(event)) handlers.set(event, []);
+      handlers.get(event).push(wrapped);
+    },
+    emit(event, payload) {
+      for (const fn of [...(handlers.get(event) || [])]) fn(payload);
+    }
+  };
 }
 
 /**
@@ -499,8 +676,12 @@ export function createEventBus() {
  * - Поверніть одновимірний масив.
  */
 export function flattenDeepArray(arr) {
-  // Розгорніть масив довільної вкладеності
-  return undefined;
+  const result = [];
+  for (const item of arr) {
+    if (Array.isArray(item)) result.push(...flattenDeepArray(item));
+    else result.push(item);
+  }
+  return result;
 }
 
 /**
@@ -512,8 +693,9 @@ export function flattenDeepArray(arr) {
  * - Поверніть кінцевий результат.
  */
 export function asyncTaskWaterfall(initialVal, tasksArray) {
-  // Послідовно передайте значення крізь масив функцій
-  return undefined;
+  let current = initialVal;
+  for (const task of tasksArray) current = task(current);
+  return current;
 }
 
 /**
@@ -525,7 +707,17 @@ export function asyncTaskWaterfall(initialVal, tasksArray) {
  * - Коли curr > end — встановлює done: true.
  */
 export function createLazyRange(start, end, step = 1) {
-  // Реалізуйте лінивий ітератор діапазону
-  return undefined;
+  let curr = start;
+  return {
+    next() {
+      const positive = step >= 0;
+      if ((positive && curr > end) || (!positive && curr < end) || step === 0) {
+        return { value: undefined, done: true };
+      }
+      const value = curr;
+      curr += step;
+      return { value, done: false };
+    }
+  };
 }
 

@@ -12,8 +12,15 @@
  * - Приберіть зайві пробіли в назвах.
  */
 export function getCompletedQuestTitles(quests) {
-  // Поверніть масив назв завершених квестів
-  return undefined;
+  if (!Array.isArray(quests)) return [];
+  const titles = [];
+  for (const quest of quests) {
+    if (quest && quest.completed === true && typeof quest.title === "string") {
+      const title = quest.title.trim();
+      if (title) titles.push(title);
+    }
+  }
+  return titles;
 }
 
 /**
@@ -25,8 +32,18 @@ export function getCompletedQuestTitles(quests) {
  * - Для некоректного списку поверніть 0.
  */
 export function calculateInventoryValue(items) {
-  // Обчисліть загальну вартість інвентарю
-  return undefined;
+  if (!Array.isArray(items)) return 0;
+  let total = 0;
+  for (const item of items) {
+    if (!item) continue;
+    const { price, quantity } = item;
+    if (typeof price === "number" && typeof quantity === "number" &&
+        Number.isFinite(price) && Number.isFinite(quantity) &&
+        price >= 0 && quantity >= 0) {
+      total += price * quantity;
+    }
+  }
+  return total;
 }
 
 /**
@@ -38,8 +55,21 @@ export function calculateInventoryValue(items) {
  * - hasRareBadge має бути true, якщо є значок зі значенням rare: true.
  */
 export function createPlayerCard(player) {
-  // Поверніть коротку картку гравця
-  return undefined;
+  if (!player || typeof player !== "object") {
+    return { name: "Гість", level: 1, badgeCount: 0, hasRareBadge: false };
+  }
+  const name = typeof player.name === "string" && player.name.trim()
+    ? player.name.trim()
+    : "Гість";
+  const level = typeof player.level === "number" && Number.isFinite(player.level) && player.level > 0
+    ? player.level
+    : 1;
+  const badges = Array.isArray(player.badges) ? player.badges : [];
+  let hasRareBadge = false;
+  for (const badge of badges) {
+    if (badge && badge.rare === true) hasRareBadge = true;
+  }
+  return { name, level, badgeCount: badges.length, hasRareBadge };
 }
 
 /**
@@ -51,8 +81,17 @@ export function createPlayerCard(player) {
  * - Не додавайте елементи з порожніми рядками.
  */
 export function groupTracksByMood(tracks) {
-  // Згрупуйте назви треків за настроєм
-  return undefined;
+  const groups = {};
+  if (!Array.isArray(tracks)) return groups;
+  for (const track of tracks) {
+    if (!track || typeof track.mood !== "string" || typeof track.title !== "string") continue;
+    const mood = track.mood.trim();
+    const title = track.title.trim();
+    if (!mood || !title) continue;
+    if (!Object.prototype.hasOwnProperty.call(groups, mood)) groups[mood] = [];
+    groups[mood].push(title);
+  }
+  return groups;
 }
 
 /**
@@ -64,8 +103,26 @@ export function groupTracksByMood(tracks) {
  * - Знайдіть найбільшу кількість проходом по ключах.
  */
 export function findMostPopularTag(posts) {
-  // Порахуйте теги та знайдіть найчастіший
-  return undefined;
+  if (!Array.isArray(posts)) return "";
+  const counts = {};
+  for (const post of posts) {
+    if (!post || !Array.isArray(post.tags)) continue;
+    for (const tag of post.tags) {
+      if (typeof tag !== "string") continue;
+      const normalized = tag.trim().toLowerCase();
+      if (!normalized) continue;
+      counts[normalized] = (counts[normalized] || 0) + 1;
+    }
+  }
+  let popular = "";
+  let highest = 0;
+  for (const tag of Object.keys(counts)) {
+    if (counts[tag] > highest) {
+      highest = counts[tag];
+      popular = tag;
+    }
+  }
+  return popular;
 }
 
 /**
@@ -77,8 +134,16 @@ export function findMostPopularTag(posts) {
  * - Для порівняння використайте toLowerCase() та includes().
  */
 export function searchMessages(messages, query) {
-  // Знайдіть id повідомлень, що містять запит
-  return undefined;
+  if (!Array.isArray(messages) || typeof query !== "string" || !query.trim()) return [];
+  const needle = query.trim().toLowerCase();
+  const ids = [];
+  for (const message of messages) {
+    if (message && typeof message.text === "string" &&
+        message.text.toLowerCase().includes(needle)) {
+      ids.push(message.id);
+    }
+  }
+  return ids;
 }
 
 /**
@@ -90,8 +155,16 @@ export function searchMessages(messages, query) {
  * - Ключами об’єкта мають бути назви реакцій.
  */
 export function countReactions(posts) {
-  // Порахуйте всі реакції
-  return undefined;
+  const counts = {};
+  if (!Array.isArray(posts)) return counts;
+  for (const post of posts) {
+    if (!post || !Array.isArray(post.reactions)) continue;
+    for (const reaction of post.reactions) {
+      if (typeof reaction !== "string" || !reaction.trim()) continue;
+      counts[reaction] = (counts[reaction] || 0) + 1;
+    }
+  }
+  return counts;
 }
 
 /**
@@ -103,8 +176,20 @@ export function countReactions(posts) {
  * - Якщо гравців немає, поверніть нульові значення та порожній масив.
  */
 export function createTeamReport(players) {
-  // Зберіть статистику команди
-  return undefined;
+  if (!Array.isArray(players)) return { playerCount: 0, averageScore: 0, names: [] };
+  const names = [];
+  let total = 0;
+  for (const player of players) {
+    if (!player || typeof player.name !== "string" || !player.name.trim() ||
+        typeof player.score !== "number" || !Number.isFinite(player.score)) continue;
+    names.push(player.name.trim());
+    total += player.score;
+  }
+  return {
+    playerCount: names.length,
+    averageScore: names.length ? Math.round(total / names.length) : 0,
+    names
+  };
 }
 
 /**
@@ -116,8 +201,18 @@ export function createTeamReport(players) {
  * - Порахуйте відсоток через Math.round().
  */
 export function getQuestProgress(quests) {
-  // Обчисліть прогрес проходження
-  return undefined;
+  if (!Array.isArray(quests)) return { total: 0, completed: 0, remaining: 0, percent: 0 };
+  let completed = 0;
+  for (const quest of quests) {
+    if (quest && quest.completed === true) completed++;
+  }
+  const total = quests.length;
+  return {
+    total,
+    completed,
+    remaining: total - completed,
+    percent: total ? Math.round((completed / total) * 100) : 0
+  };
 }
 
 /**
@@ -129,7 +224,20 @@ export function getQuestProgress(quests) {
  * - Для валідного товару додайте рядок у lines і price × quantity до total.
  */
 export function buildStoreReceipt(items) {
-  // Сформуйте текстові рядки чека та загальну суму
-  return undefined;
+  const lines = [];
+  let total = 0;
+  if (!Array.isArray(items)) return { lines, total };
+  for (const item of items) {
+    if (!item || typeof item.name !== "string") continue;
+    const name = item.name.trim();
+    const { price, quantity } = item;
+    if (!name || typeof price !== "number" || typeof quantity !== "number" ||
+        !Number.isFinite(price) || !Number.isFinite(quantity) ||
+        price < 0 || quantity < 0) continue;
+    const lineTotal = price * quantity;
+    lines.push(`${name} × ${quantity} — ${lineTotal} грн`);
+    total += lineTotal;
+  }
+  return { lines, total };
 }
 

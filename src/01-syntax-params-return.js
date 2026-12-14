@@ -11,8 +11,8 @@
  * - Поверніть шаблонний рядок 'Привіт, {name}!' або 'Привіт, гостю!'.
  */
 export function simpleGreeting(name) {
-  // Поверніть привітання
-  return undefined;
+  if (typeof name !== 'string' || name.trim() === '') return 'Привіт, гостю!';
+  return `Привіт, ${name.trim()}!`;
 }
 
 /**
@@ -24,8 +24,8 @@ export function simpleGreeting(name) {
  * - Поверніть добуток або 0.
  */
 export function calculateRectangleArea(width, height) {
-  // Обчисліть та поверніть площу
-  return undefined;
+  if (typeof width !== 'number' || typeof height !== 'number' || width <= 0 || height <= 0) return 0;
+  return width * height;
 }
 
 /**
@@ -36,8 +36,7 @@ export function calculateRectangleArea(width, height) {
  * - Поверніть a + b.
  */
 export function addExpression(a = 0, b = 0) {
-  // Поверніть суму a та b
-  return undefined;
+  return a + b;
 }
 
 /**
@@ -48,8 +47,7 @@ export function addExpression(a = 0, b = 0) {
  * - Поверніть x * y.
  */
 export function multiplyArrow(x, y) {
-  // Поверніть x * y
-  return undefined;
+  return x * y;
 }
 
 /**
@@ -61,8 +59,8 @@ export function multiplyArrow(x, y) {
  * - Сформуйте рядок `${formatted} ${currency}`.
  */
 export function formatPriceCurrency(amount, currency = 'грн') {
-  // Відформатуйте ціну з валютою
-  return undefined;
+  if (typeof amount !== 'number' || Number.isNaN(amount)) return `0.00 ${currency}`;
+  return `${amount.toFixed(2)} ${currency}`;
 }
 
 /**
@@ -73,8 +71,11 @@ export function formatPriceCurrency(amount, currency = 'грн') {
  * - Обробіть нерядкові або невідомі значення, повернувши 'forbidden'.
  */
 export function getUserRoleAccess(role) {
-  // Поверніть рівень доступу за роллю
-  return undefined;
+  if (typeof role !== 'string') return 'forbidden';
+  if (role === 'admin') return 'full';
+  if (role === 'manager') return 'limited';
+  if (role === 'guest') return 'read-only';
+  return 'forbidden';
 }
 
 /**
@@ -85,8 +86,8 @@ export function getUserRoleAccess(role) {
  * - Поверніть готовий об'єкт.
  */
 export function createConfigObject(host, port, ssl = false) {
-  // Поверніть об'єкт конфігурації
-  return undefined;
+  const url = `${ssl ? 'https' : 'http'}://${host}:${port}`;
+  return { host, port, ssl, url };
 }
 
 /**
@@ -98,8 +99,11 @@ export function createConfigObject(host, port, ssl = false) {
  * - Поверніть суму.
  */
 export function sumAllArgs(...numbers) {
-  // Просумуйте всі передані аргументи
-  return undefined;
+  let sum = 0;
+  for (const number of numbers) {
+    if (typeof number === 'number' && !Number.isNaN(number)) sum += number;
+  }
+  return sum;
 }
 
 /**
@@ -111,8 +115,9 @@ export function sumAllArgs(...numbers) {
  * - Об'єднайте через один пробіл.
  */
 export function formatFullName(firstName, lastName = '', middleName = '') {
-  // Відформатуйте повне ім'я
-  return undefined;
+  if (typeof firstName !== 'string' || firstName.trim() === '') return 'Анонім';
+  const parts = [firstName.trim(), middleName.trim(), lastName.trim()].filter(part => part !== '');
+  return parts.join(' ');
 }
 
 /**
@@ -124,8 +129,9 @@ export function formatFullName(firstName, lastName = '', middleName = '') {
  * - Інакше повертається value.
  */
 export function clampNumber(value, min, max) {
-  // Обмежте число в діапазоні
-  return undefined;
+  if (value < min) return min;
+  if (value > max) return max;
+  return value;
 }
 
 /**
@@ -137,8 +143,10 @@ export function clampNumber(value, min, max) {
  * - Поверніть отриманий рядок.
  */
 export function repeatStringFunction(str, count, delimiter = '') {
-  // Повторіть рядок count разів
-  return undefined;
+  if (count <= 0) return '';
+  const copies = [];
+  for (let i = 0; i < count; i++) copies.push(str);
+  return copies.join(delimiter);
 }
 
 /**
@@ -150,8 +158,11 @@ export function repeatStringFunction(str, count, delimiter = '') {
  * - Поверніть загальну кількість.
  */
 export function countVowelsInString(str) {
-  // Порахуйте кількість голосних літер
-  return undefined;
+  if (typeof str !== 'string') return 0;
+  const vowels = 'aeiouаеиіоуєюяії';
+  let count = 0;
+  for (const char of str.toLowerCase()) if (vowels.includes(char)) count++;
+  return count;
 }
 
 /**
@@ -163,8 +174,9 @@ export function countVowelsInString(str) {
  * - Поверніть true або false.
  */
 export function isPalindromeFunction(word) {
-  // Перевірте чи слово є паліндромом
-  return undefined;
+  if (typeof word !== 'string') return false;
+  const normalized = word.toLowerCase();
+  return normalized === normalized.split('').reverse().join('');
 }
 
 /**
@@ -176,8 +188,11 @@ export function isPalindromeFunction(word) {
  * - Поверніть число не менше 0.
  */
 export function discountCalculator(price, discountPercent, promoCode = null) {
-  // Обчисліть фінальну вартість
-  return undefined;
+  const safePrice = typeof price === 'number' && !Number.isNaN(price) ? Math.max(0, price) : 0;
+  const safePercent = typeof discountPercent === 'number' && !Number.isNaN(discountPercent) ? discountPercent : 0;
+  let finalPrice = safePrice * (1 - safePercent / 100);
+  if (promoCode === 'SUPABASE') finalPrice -= 100;
+  return Math.max(0, finalPrice);
 }
 
 /**
@@ -188,8 +203,7 @@ export function discountCalculator(price, discountPercent, promoCode = null) {
  * - Поверніть булеве значення.
  */
 export function isFunction(val) {
-  // Перевірте чи val є функцією
-  return undefined;
+  return typeof val === 'function';
 }
 
 /**
@@ -200,8 +214,7 @@ export function isFunction(val) {
  * - Інакше поверніть null.
  */
 export function safeInvoke(fn, ...args) {
-  // Викличте fn якщо вона валідна або поверніть null
-  return undefined;
+  return typeof fn === 'function' ? fn(...args) : null;
 }
 
 /**
@@ -212,8 +225,11 @@ export function safeInvoke(fn, ...args) {
  * - Для невідомих поверніть null.
  */
 export function createMathOperation(opName) {
-  // Поверніть функцію відповідної операції
-  return undefined;
+  if (opName === 'add') return (a, b) => a + b;
+  if (opName === 'subtract') return (a, b) => a - b;
+  if (opName === 'multiply') return (a, b) => a * b;
+  if (opName === 'divide') return (a, b) => a / b;
+  return null;
 }
 
 /**
@@ -225,8 +241,11 @@ export function createMathOperation(opName) {
  * - Поверніть об'єкт { isValid, errors }.
  */
 export function validatePasswordStrength(password) {
-  // Перевірте пароль та поверніть звіт
-  return undefined;
+  const errors = [];
+  if (typeof password !== 'string' || password.length < 8) errors.push('Мінімум 8 символів');
+  if (typeof password !== 'string' || !/\d/.test(password)) errors.push('Має містити хоча б одну цифру');
+  if (typeof password !== 'string' || !/[A-ZА-ЯІЇЄҐ]/.test(password)) errors.push('Має містити хоча б одну велику літеру');
+  return { isValid: errors.length === 0, errors };
 }
 
 /**
@@ -236,8 +255,7 @@ export function validatePasswordStrength(password) {
  * - Поверніть функцію number => number * factor.
  */
 export function createMultiplier(factor) {
-  // Поверніть функцію-множник
-  return undefined;
+  return number => number * factor;
 }
 
 /**
@@ -247,8 +265,7 @@ export function createMultiplier(factor) {
  * - Поверніть функцію (a, b) => fn(b, a).
  */
 export function flipArguments(fn) {
-  // Поверніть функцію з інвертованими аргументами
-  return undefined;
+  return (a, b) => fn(b, a);
 }
 
 /**
@@ -260,8 +277,9 @@ export function flipArguments(fn) {
  * - Поверніть масив слів.
  */
 export function extractWordsLongerThan(text, minLength) {
-  // Поверніть масив слів довше minLength
-  return undefined;
+  if (typeof text !== 'string') return [];
+  const words = text.trim() === '' ? [] : text.trim().split(/\s+/);
+  return words.filter(word => word.length > minLength);
 }
 
 /**
@@ -273,8 +291,10 @@ export function extractWordsLongerThan(text, minLength) {
  * - Сформуйте рядок `${first4}-****-****-${last4}`.
  */
 export function maskCreditCardFunction(cardNumber) {
-  // Замаскуйте номер картки
-  return undefined;
+  if (typeof cardNumber !== 'string') return cardNumber;
+  const digits = cardNumber.replace(/[\s-]/g, '');
+  if (digits.length !== 16) return cardNumber;
+  return `${digits.slice(0, 4)}-****-****-${digits.slice(-4)}`;
 }
 
 /**
@@ -286,8 +306,10 @@ export function maskCreditCardFunction(cardNumber) {
  * - Поверніть кількість.
  */
 export function countOccurrencesInArray(arr, target) {
-  // Підрахуйте входження target
-  return undefined;
+  if (!Array.isArray(arr)) return 0;
+  let count = 0;
+  for (const item of arr) if (item === target) count++;
+  return count;
 }
 
 /**
@@ -299,8 +321,10 @@ export function countOccurrencesInArray(arr, target) {
  * - Поверніть сформований масив.
  */
 export function generateRangeArray(start, end, step = 1) {
-  // Згенеруйте масив чисел діапазону
-  return undefined;
+  if (start > end || step <= 0) return [];
+  const result = [];
+  for (let i = start; i <= end; i += step) result.push(i);
+  return result;
 }
 
 /**
@@ -312,8 +336,10 @@ export function generateRangeArray(start, end, step = 1) {
  * - Поверніть загальну суму.
  */
 export function sumArrayElements(numbers) {
-  // Поверніть суму елементів масиву
-  return undefined;
+  if (!Array.isArray(numbers)) return 0;
+  let sum = 0;
+  for (const number of numbers) if (typeof number === 'number' && !Number.isNaN(number)) sum += number;
+  return sum;
 }
 
 /**
@@ -325,8 +351,10 @@ export function sumArrayElements(numbers) {
  * - Поверніть новий масив.
  */
 export function reverseArrayManual(arr) {
-  // Переверніть масив циклом
-  return undefined;
+  if (!Array.isArray(arr)) return [];
+  const result = [];
+  for (let i = arr.length - 1; i >= 0; i--) result.push(arr[i]);
+  return result;
 }
 
 /**
@@ -338,8 +366,10 @@ export function reverseArrayManual(arr) {
  * - Поверніть найбільше число.
  */
 export function findMaxInArray(numbers) {
-  // Знайдіть максимальне число в масиві
-  return undefined;
+  if (!Array.isArray(numbers) || numbers.length === 0) return null;
+  let max = numbers[0];
+  for (let i = 1; i < numbers.length; i++) if (numbers[i] > max) max = numbers[i];
+  return max;
 }
 
 /**
@@ -351,8 +381,10 @@ export function findMaxInArray(numbers) {
  * - Поверніть масив парних чисел.
  */
 export function filterEvenNumbers(numbers) {
-  // Відфільтруйте парні числа циклом
-  return undefined;
+  if (!Array.isArray(numbers)) return [];
+  const result = [];
+  for (const number of numbers) if (typeof number === 'number' && number % 2 === 0) result.push(number);
+  return result;
 }
 
 /**
@@ -364,8 +396,10 @@ export function filterEvenNumbers(numbers) {
  * - Об'єднайте через перенос рядка '\n'.
  */
 export function formatListString(items) {
-  // Сформуйте нумерований список
-  return undefined;
+  if (!Array.isArray(items) || items.length === 0) return '';
+  const lines = [];
+  for (let i = 0; i < items.length; i++) lines.push(`${i + 1}. ${items[i]}`);
+  return lines.join('\n');
 }
 
 /**
@@ -377,8 +411,13 @@ export function formatListString(items) {
  * - Об'єднайте назад через пробіл.
  */
 export function capitalizeWordsInSentence(sentence) {
-  // Капіталізуйте кожне слово в реченні
-  return undefined;
+  if (typeof sentence !== 'string') return '';
+  const words = sentence.trim() === '' ? [] : sentence.trim().split(/\s+/);
+  const result = [];
+  for (const word of words) {
+    if (word) result.push(word[0].toUpperCase() + word.slice(1).toLowerCase());
+  }
+  return result.join(' ');
 }
 
 /**
@@ -391,8 +430,11 @@ export function capitalizeWordsInSentence(sentence) {
  * - Додайте символ ' ₴'.
  */
 export function formatCurrencyUAH(amount) {
-  // Відформатуйте суму у гривнях
-  return undefined;
+  if (typeof amount !== 'number' || Number.isNaN(amount)) return '0.00 ₴';
+  const fixed = amount.toFixed(2);
+  const [integer, fraction] = fixed.split('.');
+  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${grouped}.${fraction} ₴`;
 }
 
 /**
@@ -404,8 +446,12 @@ export function formatCurrencyUAH(amount) {
  * - Всі інші числа (0, 5-20, тощо) -> many.
  */
 export function pluralizeUk(count, one, few, many) {
-  // Поверніть форму слова залежно від числа
-  return undefined;
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod100 >= 11 && mod100 <= 14) return many;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
 }
 
 /**
@@ -417,8 +463,10 @@ export function pluralizeUk(count, one, few, many) {
  * - Залиште перші 4 і останні 4 символи, а середину замаскуйте.
  */
 export function maskCreditCard(cardNumber, maskChar = '*') {
-  // Замаскуйте номер картки
-  return undefined;
+  if (typeof cardNumber !== 'string') return 'INVALID_CARD';
+  const cleaned = cardNumber.replace(/[\s-]/g, '');
+  if (cleaned.length < 12) return 'INVALID_CARD';
+  return cleaned.slice(0, 4) + maskChar.repeat(cleaned.length - 8) + cleaned.slice(-4);
 }
 
 /**
@@ -430,8 +478,12 @@ export function maskCreditCard(cardNumber, maskChar = '*') {
  * - Приберіть подвійні дефіси та дефіси на початку/кінці.
  */
 export function generateSlug(title) {
-  // Створіть чистий URL slug
-  return undefined;
+  if (typeof title !== 'string') return '';
+  return title.toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/[^\p{L}\p{N}-]+/gu, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 /**
@@ -443,8 +495,12 @@ export function generateSlug(title) {
  * - Поверніть рядок через двокрапку.
  */
 export function secondsToHms(seconds) {
-  // Конвертуйте секунди у формат часу
-  return undefined;
+  if (typeof seconds !== 'number' || Number.isNaN(seconds) || seconds < 0) return '00:00:00';
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 /**
@@ -456,8 +512,9 @@ export function secondsToHms(seconds) {
  * - Поверніть число Number(res.toFixed(2)).
  */
 export function calculateTaxDiscount(basePrice, discountPercent = 0, taxPercent = 20) {
-  // Обчисліть фінальну вартість
-  return undefined;
+  const discounted = basePrice * (1 - discountPercent / 100);
+  const result = discounted * (1 + taxPercent / 100);
+  return Number(result.toFixed(2));
 }
 
 /**
@@ -468,8 +525,7 @@ export function calculateTaxDiscount(basePrice, discountPercent = 0, taxPercent 
  * - Поверніть обмежене число.
  */
 export function clampToRange(val, min, max) {
-  // Обмежте число діапазоном
-  return undefined;
+  return Math.max(min, Math.min(max, val));
 }
 
 /**
@@ -481,8 +537,9 @@ export function clampToRange(val, min, max) {
  * - Поверніть true або false.
  */
 export function isPalindromeText(text) {
-  // Перевірте чи фраза є паліндромом
-  return undefined;
+  if (typeof text !== 'string') return false;
+  const cleaned = text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  return cleaned === cleaned.split('').reverse().join('');
 }
 
 /**
@@ -494,8 +551,11 @@ export function isPalindromeText(text) {
  * - Поверніть обрізаний рядок з '...' або вихідний рядок.
  */
 export function truncateWords(text, maxWords = 5) {
-  // Обріжте текст за кількістю слів
-  return undefined;
+  if (typeof text !== 'string') return '';
+  if (text.trim() === '') return '';
+  const words = text.trim().split(/\s+/);
+  if (words.length <= maxWords) return text.trim();
+  return `${words.slice(0, maxWords).join(' ')}...`;
 }
 
 /**
@@ -507,7 +567,23 @@ export function truncateWords(text, maxWords = 5) {
  * - Розбийте кожну пару за '=' та запишіть у результат.
  */
 export function parseQueryString(queryString) {
-  // Перетворіть query string в об'єкт
-  return undefined;
+  const result = {};
+  if (typeof queryString !== 'string') return result;
+  const query = queryString.startsWith('?') ? queryString.slice(1) : queryString;
+  if (query === '') return result;
+  for (const pair of query.split('&')) {
+    if (!pair) continue;
+    const index = pair.indexOf('=');
+    const key = index === -1 ? pair : pair.slice(0, index);
+    const value = index === -1 ? '' : pair.slice(index + 1);
+    if (key) {
+      try {
+        result[decodeURIComponent(key)] = decodeURIComponent(value);
+      } catch {
+        result[key] = value;
+      }
+    }
+  }
+  return result;
 }
 

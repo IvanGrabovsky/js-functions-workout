@@ -12,8 +12,11 @@
  * - Якщо парсинг успішний — поверніть отриманий результат.
  */
 export function safeJsonParse(jsonString, fallback = null) {
-  // Реалізуйте безпечний парсинг JSON
-  return undefined;
+  try {
+    return JSON.parse(jsonString);
+  } catch (_) {
+    return fallback;
+  }
 }
 
 /**
@@ -25,8 +28,10 @@ export function safeJsonParse(jsonString, fallback = null) {
  * - Поверніть val у разі успіху.
  */
 export function validatePositiveNumber(val) {
-  // Перевірте число та згенеруйте TypeError у разі помилки
-  return undefined;
+  if (typeof val !== 'number' || Number.isNaN(val) || val <= 0) {
+    throw new TypeError('Значення має бути додатним числом');
+  }
+  return val;
 }
 
 /**
@@ -38,8 +43,11 @@ export function validatePositiveNumber(val) {
  * - Поверніть частку a / b.
  */
 export function safeDivision(a, b) {
-  // Перевірте вхідні дані та поверніть частку або згенеруйте помилку
-  return undefined;
+  if (typeof a !== 'number' || typeof b !== 'number') {
+    throw new TypeError('Обидва аргументи мають бути числами');
+  }
+  if (b === 0) throw new RangeError('Ділення на нуль неможливе');
+  return a / b;
 }
 
 /**
@@ -51,8 +59,16 @@ export function safeDivision(a, b) {
  * - Перевірте наявність stack через Boolean(err && err.stack).
  */
 export function extractErrorInfo(fn) {
-  // Перехопіть помилку або поверніть результат виклику
-  return undefined;
+  try {
+    return { success: true, result: fn() };
+  } catch (err) {
+    return {
+      success: false,
+      name: err?.name,
+      message: err?.message,
+      hasStack: Boolean(err && err.stack)
+    };
+  }
 }
 
 /**
@@ -64,8 +80,9 @@ export function extractErrorInfo(fn) {
  * - Викидання відповідних типів помилок.
  */
 export function validateUserAge(age) {
-  // Валідуйте вік користувача з диференціацією помилок
-  return undefined;
+  if (!Number.isInteger(age)) throw new TypeError('Вік повинен бути цілим числом');
+  if (age < 0 || age > 130) throw new RangeError('Вік повинен бути в діапазоні від 0 до 130');
+  return age;
 }
 
 /**
@@ -77,8 +94,7 @@ export function validateUserAge(age) {
  * - Якщо все гаразд — поверніть декодований рядок.
  */
 export function safeUriDecode(encodedStr) {
-  // Декодуйте URI або поверніть 'INVALID_URI'
-  return undefined;
+  try { return decodeURIComponent(encodedStr); } catch (_) { return 'INVALID_URI'; }
 }
 
 /**
@@ -90,8 +106,11 @@ export function safeUriDecode(encodedStr) {
  * - Переконайтеся, що cleanupFn() виконується завжди.
  */
 export function executeWithCleanup(actionFn, cleanupFn) {
-  // Забезпечте гарантоване очищення ресурсів
-  return undefined;
+  try {
+    return actionFn();
+  } finally {
+    cleanupFn();
+  }
 }
 
 /**
@@ -103,8 +122,13 @@ export function executeWithCleanup(actionFn, cleanupFn) {
  * - Перевірте коректність меж min та max.
  */
 export function validateStringLength(str, min = 1, max = 100) {
-  // Перевірте довжину рядка згідно контракту
-  return undefined;
+  if (typeof str !== 'string') throw new TypeError('Параметр повинен бути рядком');
+  if (min > max) throw new RangeError('min не може бути більшим за max');
+  const cleaned = str.trim();
+  if (cleaned.length < min || cleaned.length > max) {
+    throw new RangeError('Довжина поза дозволеним діапазоном');
+  }
+  return cleaned;
 }
 
 /**
@@ -116,8 +140,10 @@ export function validateStringLength(str, min = 1, max = 100) {
  * - Встановіть err.code = code і поверніть err.
  */
 export function createCustomError(name, message, code = 500) {
-  // Створіть та поверніть налаштований об'єкт Error
-  return undefined;
+  const err = new Error(message);
+  err.name = name;
+  err.code = code;
+  return err;
 }
 
 /**
@@ -130,8 +156,14 @@ export function createCustomError(name, message, code = 500) {
  * - Поверніть сам клас.
  */
 export function createValidationErrorClass() {
-  // Оголосіть та поверніть клас ValidationError
-  return undefined;
+  class ValidationError extends Error {
+    constructor(message, field) {
+      super(message);
+      this.name = 'ValidationError';
+      this.field = field;
+    }
+  }
+  return ValidationError;
 }
 
 /**
@@ -144,8 +176,14 @@ export function createValidationErrorClass() {
  * - Поверніть об'єкт { id, name, role }.
  */
 export function parseUserRecord(csvLine) {
-  // Розпарсіть рядок з перевіркою та генерацією помилки
-  return undefined;
+  if (typeof csvLine !== 'string') throw new Error('Невірний формат запису: очікується id,name,role');
+  const parts = csvLine.split(',').map(part => part.trim());
+  if (parts.length !== 3 || parts.some(part => part === '')) {
+    throw new Error('Невірний формат запису: очікується id,name,role');
+  }
+  const id = Number(parts[0]);
+  if (!Number.isFinite(id)) throw new Error('Невірний id: очікується число');
+  return { id, name: parts[1], role: parts[2] };
 }
 
 /**
@@ -157,8 +195,11 @@ export function parseUserRecord(csvLine) {
  * - Поверніть елемент.
  */
 export function safeArrayAccess(arr, index) {
-  // Перевірте межі індексу та поверніть елемент або згенеруйте RangeError
-  return undefined;
+  if (!Array.isArray(arr)) throw new TypeError('Очікується масив');
+  if (!Number.isInteger(index) || index < 0 || index >= arr.length) {
+    throw new RangeError(`Індекс ${index} поза межами масиву`);
+  }
+  return arr[index];
 }
 
 /**
@@ -170,8 +211,12 @@ export function safeArrayAccess(arr, index) {
  * - Якщо ні — здійсніть повторне викидання: throw err.
  */
 export function rethrowSpecific(fn) {
-  // Обробіть лише TypeError, а інші типи викиньте далі
-  return undefined;
+  try {
+    return fn();
+  } catch (err) {
+    if (err instanceof TypeError) return 'HANDLED_TYPE_ERROR: ' + err.message;
+    throw err;
+  }
 }
 
 /**
@@ -183,8 +228,12 @@ export function rethrowSpecific(fn) {
  * - У разі успіху додайте результат у successes, у разі збою — запис у errors.
  */
 export function batchProcessWithErrors(items, processor) {
-  // Обробіть елементи масиву із накопиченням результатів і помилок
-  return undefined;
+  const successes = [], errors = [];
+  for (const item of items) {
+    try { successes.push(processor(item)); }
+    catch (err) { errors.push({ item, error: err?.message ?? String(err) }); }
+  }
+  return { successes, errors };
 }
 
 /**
@@ -196,8 +245,20 @@ export function batchProcessWithErrors(items, processor) {
  * - Обробіть операції +, -, *, / та перевірте ділення на 0.
  */
 export function safeMathEvaluate(exprStr) {
-  // Обчисліть вираз з перевіркою синтаксису та ділення на нуль
-  return undefined;
+  if (typeof exprStr !== 'string') throw new SyntaxError('Невірний вираз');
+  const parts = exprStr.trim().split(/\s+/);
+  if (parts.length !== 3) throw new SyntaxError('Невірний вираз');
+  const left = Number(parts[0]), right = Number(parts[2]);
+  if (!Number.isFinite(left) || !Number.isFinite(right)) throw new SyntaxError('Невірний вираз');
+  switch (parts[1]) {
+    case '+': return left + right;
+    case '-': return left - right;
+    case '*': return left * right;
+    case '/':
+      if (right === 0) throw new RangeError('Ділення на нуль');
+      return left / right;
+    default: throw new SyntaxError('Невірний вираз');
+  }
 }
 
 /**
@@ -209,8 +270,8 @@ export function safeMathEvaluate(exprStr) {
  * - У блоці finally встановіть stateObj.isLoading = false.
  */
 export function runWithLoadingState(stateObj, taskFn) {
-  // Забезпечте скидання прапорця isLoading у finally
-  return undefined;
+  stateObj.isLoading = true;
+  try { return taskFn(); } finally { stateObj.isLoading = false; }
 }
 
 /**
@@ -222,8 +283,11 @@ export function runWithLoadingState(stateObj, taskFn) {
  * - Збережіть останню помилку lastError і викиньте її, якщо спроби вичерпано.
  */
 export function retryOperation(fn, maxRetries = 3) {
-  // Повторюйте спроби виконання fn() до maxRetries разів
-  return undefined;
+  let lastError;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try { return fn(); } catch (err) { lastError = err; }
+  }
+  throw lastError;
 }
 
 /**
@@ -236,8 +300,13 @@ export function retryOperation(fn, maxRetries = 3) {
  * - Поверніть валідний email.
  */
 export function validateEmail(email) {
-  // Перевірте коректність email і поверніть його або згенеруйте помилку
-  return undefined;
+  if (typeof email !== 'string') throw new TypeError('Email має бути рядком');
+  const cleaned = email.trim().toLowerCase();
+  const at = cleaned.indexOf('@');
+  if (at < 0 || cleaned.indexOf('.', at + 1) < 0) {
+    throw new Error('Некоректний формат email');
+  }
+  return cleaned;
 }
 
 /**
@@ -249,8 +318,8 @@ export function validateEmail(email) {
  * - Якщо істинна — return true.
  */
 export function assertCondition(condition, message = 'Assertion failed', ErrorConstructor = Error) {
-  // Перевірте умову або згенеруйте заданий тип помилки
-  return undefined;
+  if (!condition) throw new ErrorConstructor(message);
+  return true;
 }
 
 /**
@@ -262,8 +331,10 @@ export function assertCondition(condition, message = 'Assertion failed', ErrorCo
  * - Поверніть відформатований рядок логу.
  */
 export function formatErrorLog(error, context = 'Core') {
-  // Сформуйте стандартизований рядок логу
-  return undefined;
+  if (error !== null && typeof error === 'object') {
+    return `[ERROR:${context}] ${error.name || 'UnknownError'}: ${error.message || String(error)}`;
+  }
+  return `[ERROR:${context}] UnknownError: ${String(error)}`;
 }
 
 /**
@@ -276,8 +347,17 @@ export function formatErrorLog(error, context = 'Core') {
  * - Поверніть fallback при помилці чи відсутності значення.
  */
 export function safeDeepProperty(obj, pathString, fallback = undefined) {
-  // Безпечно отримайте вкладену властивість
-  return undefined;
+  try {
+    let current = obj;
+    for (const segment of pathString.split('.')) {
+      if (current == null) return fallback;
+      current = current[segment];
+      if (current === undefined) return fallback;
+    }
+    return current;
+  } catch (_) {
+    return fallback;
+  }
 }
 
 /**
@@ -289,8 +369,14 @@ export function safeDeepProperty(obj, pathString, fallback = undefined) {
  * - Встановіть this.name = 'HttpError' та this.statusCode = statusCode.
  */
 export function createHttpErrorClass() {
-  // Створіть та поверніть клас HttpError
-  return undefined;
+  class HttpError extends Error {
+    constructor(statusCode, message) {
+      super(message);
+      this.name = 'HttpError';
+      this.statusCode = statusCode;
+    }
+  }
+  return HttpError;
 }
 
 /**
@@ -302,8 +388,13 @@ export function createHttpErrorClass() {
  * - Залиште лише елементи, які успішно пройшли валідацію.
  */
 export function filterValidEntries(dataArray, validatorFn) {
-  // Відфільтруйте елементи, які не викидають помилок у валідаторі
-  return undefined;
+  const result = [];
+  for (const item of dataArray) {
+    try {
+      if (validatorFn(item)) result.push(item);
+    } catch (_) {}
+  }
+  return result;
 }
 
 /**
@@ -315,8 +406,14 @@ export function filterValidEntries(dataArray, validatorFn) {
  * - При виникненні винятку негайно поверніть статус помилки з індексом кроку.
  */
 export function chainWithCatch(initialValue, ...fns) {
-  // Реалізуйте захищений ланцюжок викликів
-  return undefined;
+  let curr = initialValue;
+  for (let i = 0; i < fns.length; i++) {
+    try { curr = fns[i](curr); }
+    catch (err) {
+      return { success: false, failedAtStep: i, error: err?.message ?? String(err) };
+    }
+  }
+  return { success: true, value: curr };
 }
 
 /**
@@ -328,8 +425,11 @@ export function chainWithCatch(initialValue, ...fns) {
  * - Поверніть трансформований масив однакової довжини з arr.
  */
 export function safeArrayTransform(arr, transformFn, defaultVal = null) {
-  // Трансформуйте елементи, підставляючи defaultVal при збої
-  return undefined;
+  const result = [];
+  for (let i = 0; i < arr.length; i++) {
+    try { result.push(transformFn(arr[i], i)); } catch (_) { result.push(defaultVal); }
+  }
+  return result;
 }
 
 /**
@@ -342,8 +442,15 @@ export function safeArrayTransform(arr, transformFn, defaultVal = null) {
  * - Поверніть розмірність N.
  */
 export function validateMatrixSquare(matrix) {
-  // Валідуйте квадратну матрицю та поверніть її розмірність N
-  return undefined;
+  if (!Array.isArray(matrix) || matrix.length === 0 || !matrix.every(row => Array.isArray(row))) {
+    throw new TypeError('Матриця повинна бути двовимірним масивом');
+  }
+  const n = matrix.length;
+  if (matrix.some(row => row.length !== n)) throw new RangeError('Матриця повинна бути квадратною N x N');
+  if (matrix.some(row => row.some(value => typeof value !== 'number' || !Number.isFinite(value)))) {
+    throw new TypeError('Матриця повинна містити лише числа');
+  }
+  return n;
 }
 
 /**
@@ -355,8 +462,9 @@ export function validateMatrixSquare(matrix) {
  * - У catch поверніть [null, err].
  */
 export function createSafeHandler(fn) {
-  // Реалізуйте безпечну обгортку з кортежем [data, error]
-  return undefined;
+  return (...args) => {
+    try { return [fn(...args), null]; } catch (err) { return [null, err]; }
+  };
 }
 
 /**
@@ -370,8 +478,16 @@ export function createSafeHandler(fn) {
  * - Поверніть об'єкт ключ-значення.
  */
 export function parseConfigFile(rawConfig) {
-  // Розпарсіть конфіг із детальною діагностикою помилок синтаксису
-  return undefined;
+  const result = {};
+  const lines = String(rawConfig).split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line || line.startsWith('#')) continue;
+    const separator = line.indexOf('=');
+    if (separator < 0) throw new SyntaxError(`Помилка синтаксису в рядку ${i + 1}: відсутній знак '='`);
+    result[line.slice(0, separator).trim()] = line.slice(separator + 1).trim();
+  }
+  return result;
 }
 
 /**
@@ -384,8 +500,13 @@ export function parseConfigFile(rawConfig) {
  * - Викиньте throw wrapped.
  */
 export function wrapExceptionWithCause(actionFn, HighLevelErrorClass, userMessage) {
-  // Обгорніть виняток у високорівневий клас помилки з cause
-  return undefined;
+  try {
+    return actionFn();
+  } catch (err) {
+    const wrapped = new HighLevelErrorClass(userMessage, { cause: err });
+    if (!Object.prototype.hasOwnProperty.call(wrapped, 'cause')) wrapped.cause = err;
+    throw wrapped;
+  }
 }
 
 /**
@@ -398,8 +519,15 @@ export function wrapExceptionWithCause(actionFn, HighLevelErrorClass, userMessag
  * - Поверніть клас CustomAppError.
  */
 export function createBaseCustomError() {
-  // Створіть та поверніть гнучкий базовий клас помилок
-  return undefined;
+  class CustomAppError extends Error {
+    constructor(message, options = {}) {
+      super(message);
+      this.name = this.constructor.name;
+      if ('cause' in options) this.cause = options.cause;
+      if ('code' in options) this.code = options.code;
+    }
+  }
+  return CustomAppError;
 }
 
 /**
@@ -412,8 +540,16 @@ export function createBaseCustomError() {
  * - Інакше return true.
  */
 export function validateSchemaContract(data, schema) {
-  // Валідуйте об'єкт за схемою
-  return undefined;
+  const errors = [];
+  for (const [key, expectedType] of Object.entries(schema)) {
+    if (data == null || !Object.prototype.hasOwnProperty.call(data, key)) {
+      errors.push(`Поле ${key} повинно мати тип ${expectedType}`);
+    } else if (typeof data[key] !== expectedType) {
+      errors.push(`Поле ${key} повинно мати тип ${expectedType}`);
+    }
+  }
+  if (errors.length) throw new Error('Помилки валідації: ' + errors.join('; '));
+  return true;
 }
 
 /**
@@ -425,8 +561,10 @@ export function validateSchemaContract(data, schema) {
  * - У catch передайте помилку в onError(err).
  */
 export function safeAsyncWrapper(asyncFn, onError) {
-  // Ізолюйте помилку всередині асинхронної обгортки
-  return undefined;
+  return async (...args) => {
+    try { return await asyncFn(...args); }
+    catch (err) { onError(err); return undefined; }
+  };
 }
 
 /**
@@ -437,8 +575,12 @@ export function safeAsyncWrapper(asyncFn, onError) {
  * - Поверніть розпарсені властивості або статус помилки.
  */
 export function parseUrlStrict(urlString) {
-  // Розпарсіть URL або перехопіть TypeError
-  return undefined;
+  try {
+    const u = new URL(urlString);
+    return { valid: true, protocol: u.protocol, host: u.host, pathname: u.pathname };
+  } catch (_) {
+    return { valid: false, error: 'INVALID_URL' };
+  }
 }
 
 /**
@@ -449,8 +591,7 @@ export function parseUrlStrict(urlString) {
  * - Поверніть результат або fallbackValue.
  */
 export function executeWithTimeoutFallback(operationFn, fallbackValue) {
-  // Виконайте операцію з безпечним fallback
-  return undefined;
+  try { return operationFn(); } catch (_) { return fallbackValue; }
 }
 
 /**
@@ -462,8 +603,9 @@ export function executeWithTimeoutFallback(operationFn, fallbackValue) {
  * - Поверніть arr.
  */
 export function assertArrayNotEmpty(arr, paramName = 'list') {
-  // Перевірте чи масив непорожній
-  return undefined;
+  if (!Array.isArray(arr)) throw new TypeError(`Параметр ${paramName} повинен бути масивом`);
+  if (arr.length === 0) throw new RangeError(`Масив ${paramName} не може бути порожнім`);
+  return arr;
 }
 
 /**
@@ -475,8 +617,11 @@ export function assertArrayNotEmpty(arr, paramName = 'list') {
  * - У catch викиньте зрозумілий SyntaxError.
  */
 export function sanitizeAndParseJson(rawString) {
-  // Очистіть та розпарсіть JSON рядок
-  return undefined;
+  try {
+    return JSON.parse(String(rawString).trim());
+  } catch (_) {
+    throw new SyntaxError('Невалідний JSON формат');
+  }
 }
 
 /**
@@ -488,8 +633,18 @@ export function sanitizeAndParseJson(rawString) {
  * - Повертайте видалений елемент при pop.
  */
 export function createBoundedStack(maxSize = 3) {
-  // Реалізуйте обмежений стек з перевірками
-  return undefined;
+  const items = [];
+  return {
+    push(val) {
+      if (items.length >= maxSize) throw new RangeError('Stack overflow: стек переповнено');
+      items.push(val);
+    },
+    pop() {
+      if (items.length === 0) throw new RangeError('Stack underflow: стек порожній');
+      return items.pop();
+    },
+    size() { return items.length; }
+  };
 }
 
 /**
@@ -500,8 +655,11 @@ export function createBoundedStack(maxSize = 3) {
  * - Поверніть numerator / denominator.
  */
 export function guardClauseDivision(numerator, denominator) {
-  // Перевірте параметри за допомогою Guard Clauses
-  return undefined;
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator)) {
+    throw new TypeError('Обидва аргументи повинні бути скінченними числами');
+  }
+  if (denominator === 0) throw new RangeError('Неможливо ділити на 0');
+  return numerator / denominator;
 }
 
 /**
@@ -513,8 +671,12 @@ export function guardClauseDivision(numerator, denominator) {
  * - При збої поверніть onError(err, item, i).
  */
 export function mapWithErrorHandler(arr, transformFn, onError) {
-  // Трансформуйте елементи із заміною збійних через onError
-  return undefined;
+  const result = [];
+  for (let i = 0; i < arr.length; i++) {
+    try { result.push(transformFn(arr[i], i)); }
+    catch (err) { result.push(onError(err, arr[i], i)); }
+  }
+  return result;
 }
 
 /**
@@ -527,7 +689,17 @@ export function mapWithErrorHandler(arr, transformFn, onError) {
  * - У finally викличте metricsCollector.
  */
 export function executeWithFinallyMetrics(fn, metricsCollector) {
-  // Зафіксуйте метрики виконання у блоці finally
-  return undefined;
+  let status = 'success', hasError = false, errorMsg = null;
+  try {
+    const result = fn();
+    return result;
+  } catch (err) {
+    status = 'error';
+    hasError = true;
+    errorMsg = err?.message ?? String(err);
+    throw err;
+  } finally {
+    metricsCollector({ status, hasError, errorMsg });
+  }
 }
 

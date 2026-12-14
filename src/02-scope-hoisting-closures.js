@@ -12,8 +12,8 @@
  * - Кожен екземпляр повинен мати ізольований стан.
  */
 export function createCounter(initial = 0) {
-  // Поверніть функцію-лічильник
-  return undefined;
+  let count = initial;
+  return () => ++count;
 }
 
 /**
@@ -25,8 +25,20 @@ export function createCounter(initial = 0) {
  * - withdraw списує кошти при достатності балансу і повертає true, інакше false.
  */
 export function createBankAccount(initialBalance = 0) {
-  // Створіть банківський рахунок
-  return undefined;
+  let balance = initialBalance;
+  return {
+    getBalance: () => balance,
+    deposit: amount => {
+      if (typeof amount !== 'number' || amount <= 0) return false;
+      balance += amount;
+      return true;
+    },
+    withdraw: amount => {
+      if (typeof amount !== 'number' || amount <= 0 || amount > balance) return false;
+      balance -= amount;
+      return true;
+    }
+  };
 }
 
 /**
@@ -37,8 +49,8 @@ export function createBankAccount(initialBalance = 0) {
  * - Повертайте рядок виду `${prefix}${seq}`.
  */
 export function createUniqueIdGenerator(prefix = 'id_') {
-  // Поверніть генератор ідентифікаторів
-  return undefined;
+  let seq = 0;
+  return () => `${prefix}${++seq}`;
 }
 
 /**
@@ -50,8 +62,16 @@ export function createUniqueIdGenerator(prefix = 'id_') {
  * - count() повертає поточну кількість елементів.
  */
 export function createListStore(initialItems = []) {
-  // Створіть сховище списку
-  return undefined;
+  const items = Array.isArray(initialItems) ? [...initialItems] : [];
+  return {
+    add: item => items.push(item),
+    remove: item => {
+      const index = items.indexOf(item);
+      if (index !== -1) items.splice(index, 1);
+    },
+    getAll: () => [...items],
+    count: () => items.length
+  };
 }
 
 /**
@@ -62,8 +82,8 @@ export function createListStore(initialItems = []) {
  * - Додайте val і поверніть нову суму.
  */
 export function createAccumulator(start = 0) {
-  // Поверніть акумулятор
-  return undefined;
+  let sum = start;
+  return val => (sum += val);
 }
 
 /**
@@ -74,8 +94,8 @@ export function createAccumulator(start = 0) {
  * - Інвертуйте стан при виклику.
  */
 export function createToggle(initialState = false) {
-  // Поверніть перемикач
-  return undefined;
+  let state = initialState;
+  return () => (state = !state);
 }
 
 /**
@@ -86,8 +106,12 @@ export function createToggle(initialState = false) {
  * - Якщо ліміт перевищено — поверніть 'Call limit reached'.
  */
 export function createLimitedCaller(fn, maxCalls) {
-  // Обмежте кількість викликів
-  return undefined;
+  let calls = 0;
+  return (...args) => {
+    if (calls >= maxCalls) return 'Call limit reached';
+    calls++;
+    return typeof fn === 'function' ? fn(...args) : undefined;
+  };
 }
 
 /**
@@ -99,8 +123,15 @@ export function createLimitedCaller(fn, maxCalls) {
  * - reset() очищає історію.
  */
 export function createEventTracker() {
-  // Створіть трекер подій
-  return undefined;
+  let history = [];
+  let order = 0;
+  return {
+    track: (eventName, data = null) => {
+      history.push({ eventName, data, order: ++order });
+    },
+    getHistory: () => history.map(item => ({ ...item, data: item.data })),
+    reset: () => { history = []; order = 0; }
+  };
 }
 
 /**
@@ -111,8 +142,14 @@ export function createEventTracker() {
  * - Додайте метод reset() до функції.
  */
 export function createRateLimiter(maxRequests) {
-  // Створіть Rate Limiter
-  return undefined;
+  let count = 0;
+  const canRequest = () => {
+    if (count >= maxRequests) return false;
+    count++;
+    return true;
+  };
+  canRequest.reset = () => { count = 0; };
+  return canRequest;
 }
 
 /**
@@ -123,8 +160,14 @@ export function createRateLimiter(maxRequests) {
  * - pop() повертає останній доданий елемент або undefined.
  */
 export function createStackWithClosure() {
-  // Реалізуйте стек
-  return undefined;
+  const stack = [];
+  return {
+    push: item => stack.push(item),
+    pop: () => stack.pop(),
+    peek: () => stack.length ? stack[stack.length - 1] : undefined,
+    isEmpty: () => stack.length === 0,
+    size: () => stack.length
+  };
 }
 
 /**
@@ -135,8 +178,14 @@ export function createStackWithClosure() {
  * - dequeue повертає і видаляє перший елемент.
  */
 export function createQueueWithClosure() {
-  // Реалізуйте чергу
-  return undefined;
+  const queue = [];
+  return {
+    enqueue: item => queue.push(item),
+    dequeue: () => queue.shift(),
+    peek: () => queue.length ? queue[0] : undefined,
+    isEmpty: () => queue.length === 0,
+    size: () => queue.length
+  };
 }
 
 /**
@@ -147,8 +196,12 @@ export function createQueueWithClosure() {
  * - Поверніть true для унікальних, false для повторів.
  */
 export function createIdFilter() {
-  // Поверніть фільтр дублікатів
-  return undefined;
+  const seen = new Set();
+  return id => {
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  };
 }
 
 /**
@@ -159,8 +212,12 @@ export function createIdFilter() {
  * - dec() зменшує, але не нижче min.
  */
 export function createCounterWithLimit(min, max, start = min) {
-  // Створіть лічильник з межами
-  return undefined;
+  let value = Math.max(min, Math.min(max, start));
+  return {
+    inc: () => { value = Math.min(max, value + 1); return value; },
+    dec: () => { value = Math.max(min, value - 1); return value; },
+    value: () => value
+  };
 }
 
 /**
@@ -171,8 +228,17 @@ export function createCounterWithLimit(min, max, start = min) {
  * - Форматуйте через padStart(2, '0').
  */
 export function createSessionTimer() {
-  // Створіть таймер сесії
-  return undefined;
+  let seconds = 0;
+  return {
+    tick: amount => { if (typeof amount === 'number' && amount > 0) seconds += Math.floor(amount); },
+    getFormattedTime: () => {
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const secs = seconds % 60;
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    },
+    reset: () => { seconds = 0; }
+  };
 }
 
 /**
@@ -184,8 +250,14 @@ export function createSessionTimer() {
  * - Поверніть масив сум рядків.
  */
 export function matrixRowSumFunction(matrix) {
-  // Обчисліть суму кожного рядка матриці
-  return undefined;
+  if (!Array.isArray(matrix) || matrix.length === 0) return [];
+  const sums = [];
+  for (let r = 0; r < matrix.length; r++) {
+    let sum = 0;
+    if (Array.isArray(matrix[r])) for (const value of matrix[r]) if (typeof value === 'number') sum += value;
+    sums.push(sum);
+  }
+  return sums;
 }
 
 /**
@@ -197,8 +269,19 @@ export function matrixRowSumFunction(matrix) {
  * - Поверніть { maxVal, row, col } або null.
  */
 export function findMatrixMaxCoordinates(matrix) {
-  // Знайдіть координати максимуму в матриці
-  return undefined;
+  if (!Array.isArray(matrix) || matrix.length === 0) return null;
+  let found = false;
+  let maxVal = null, row = -1, col = -1;
+  for (let r = 0; r < matrix.length; r++) {
+    if (!Array.isArray(matrix[r])) continue;
+    for (let c = 0; c < matrix[r].length; c++) {
+      const value = matrix[r][c];
+      if (typeof value === 'number' && (!found || value > maxVal)) {
+        found = true; maxVal = value; row = r; col = c;
+      }
+    }
+  }
+  return found ? { maxVal, row, col } : null;
 }
 
 /**
@@ -210,8 +293,14 @@ export function findMatrixMaxCoordinates(matrix) {
  * - Накопичіть частоту в об'єкті.
  */
 export function countWordsFrequencyFunction(text) {
-  // Порахуйте частоту слів у тексті
-  return undefined;
+  const frequencies = {};
+  if (typeof text !== 'string') return frequencies;
+  const words = text.toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, '').trim().split(/\s+/);
+  for (const word of words) {
+    if (!word) continue;
+    frequencies[word] = (frequencies[word] || 0) + 1;
+  }
+  return frequencies;
 }
 
 /**
@@ -223,8 +312,12 @@ export function countWordsFrequencyFunction(text) {
  * - Поверніть загальну суму.
  */
 export function filterAndSumTransactions(transactions, targetType) {
-  // Підсумуйте транзакції відповідного типу
-  return undefined;
+  if (!Array.isArray(transactions)) return 0;
+  let sum = 0;
+  for (const transaction of transactions) {
+    if (transaction && transaction.type === targetType && typeof transaction.amount === 'number') sum += transaction.amount;
+  }
+  return sum;
 }
 
 /**
@@ -236,8 +329,10 @@ export function filterAndSumTransactions(transactions, targetType) {
  * - Поверніть масив чанків.
  */
 export function chunkArrayFunction(arr, size) {
-  // Розбийте масив на частини розміром size
-  return undefined;
+  if (!Array.isArray(arr) || size <= 0) return [];
+  const chunks = [];
+  for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
+  return chunks;
 }
 
 /**
@@ -249,8 +344,10 @@ export function chunkArrayFunction(arr, size) {
  * - Поверніть масив без дублікатів.
  */
 export function removeDuplicatesWithLoop(arr) {
-  // Видаліть дублікати циклом
-  return undefined;
+  if (!Array.isArray(arr)) return [];
+  const result = [];
+  for (const item of arr) if (!result.includes(item)) result.push(item);
+  return result;
 }
 
 /**
@@ -262,8 +359,12 @@ export function removeDuplicatesWithLoop(arr) {
  * - Поверніть масив спільних елементів.
  */
 export function findCommonElements(arr1, arr2) {
-  // Знайдіть спільні елементи
-  return undefined;
+  if (!Array.isArray(arr1) || !Array.isArray(arr2)) return [];
+  const result = [];
+  for (const item of arr1) {
+    if (arr2.includes(item) && !result.includes(item)) result.push(item);
+  }
+  return result;
 }
 
 /**
@@ -275,8 +376,10 @@ export function findCommonElements(arr1, arr2) {
  * - Поверніть сформований HTML рядок.
  */
 export function buildHtmlListFunction(items, listType = 'ul') {
-  // Згенеруйте HTML-список
-  return undefined;
+  if (!Array.isArray(items) || items.length === 0) return `<${listType}></${listType}>`;
+  const lines = [];
+  for (const item of items) lines.push(`  <li>${item}</li>`);
+  return `<${listType}>\n${lines.join('\n')}\n</${listType}>`;
 }
 
 /**
@@ -288,8 +391,17 @@ export function buildHtmlListFunction(items, listType = 'ul') {
  * - Запишіть символ та кількість.
  */
 export function compressStringRLEFunction(str) {
-  // Стисніть рядок алгоритмом RLE
-  return undefined;
+  if (typeof str !== 'string' || str === '') return '';
+  let result = '';
+  let count = 1;
+  for (let i = 1; i <= str.length; i++) {
+    if (i < str.length && str[i] === str[i - 1]) count++;
+    else {
+      result += `${str[i - 1]}${count}`;
+      count = 1;
+    }
+  }
+  return result;
 }
 
 /**
@@ -301,8 +413,18 @@ export function compressStringRLEFunction(str) {
  * - Кожен наступний рядок перетворіть на об'єкт і додайте у масив.
  */
 export function parseCsvRowsFunction(csvText) {
-  // Розпарсьте CSV у масив об'єктів
-  return undefined;
+  if (typeof csvText !== 'string' || csvText.trim() === '') return [];
+  const lines = csvText.split(/\r?\n/).filter(line => line.trim() !== '');
+  if (lines.length === 0) return [];
+  const headers = lines[0].split(',').map(header => header.trim());
+  const result = [];
+  for (let i = 1; i < lines.length; i++) {
+    const values = lines[i].split(',');
+    const obj = {};
+    for (let c = 0; c < headers.length; c++) obj[headers[c]] = values[c] !== undefined ? values[c].trim() : '';
+    result.push(obj);
+  }
+  return result;
 }
 
 /**
@@ -314,8 +436,16 @@ export function parseCsvRowsFunction(csvText) {
  * - Поверніть масив знайдених простих чисел.
  */
 export function generatePrimesUpTo(limit) {
-  // Знайдіть прості числа до limit
-  return undefined;
+  if (limit < 2) return [];
+  const primes = [];
+  for (let n = 2; n <= limit; n++) {
+    let isPrime = true;
+    for (let divisor = 2; divisor * divisor <= n; divisor++) {
+      if (n % divisor === 0) { isPrime = false; break; }
+    }
+    if (isPrime) primes.push(n);
+  }
+  return primes;
 }
 
 /**
@@ -327,8 +457,13 @@ export function generatePrimesUpTo(limit) {
  * - Поверніть загальне число.
  */
 export function countTargetInNestedArray(nestedArr, target) {
-  // Порахуйте входження у 2D масиві
-  return undefined;
+  if (!Array.isArray(nestedArr)) return 0;
+  let count = 0;
+  for (let r = 0; r < nestedArr.length; r++) {
+    if (!Array.isArray(nestedArr[r])) continue;
+    for (let c = 0; c < nestedArr[r].length; c++) if (nestedArr[r][c] === target) count++;
+  }
+  return count;
 }
 
 /**
@@ -340,8 +475,8 @@ export function countTargetInNestedArray(nestedArr, target) {
  * - Поверніть відсортований масив.
  */
 export function sortWordsByLengthFunction(words) {
-  // Відсортуйте слова за довжиною
-  return undefined;
+  if (!Array.isArray(words)) return [];
+  return [...words].sort((a, b) => String(a).length - String(b).length);
 }
 
 /**
@@ -353,8 +488,12 @@ export function sortWordsByLengthFunction(words) {
  * - Поверніть число, округлене до 2 десяткових знаків.
  */
 export function calculateCartTotalFunction(items, taxRate = 0.2) {
-  // Обчисліть фінальну вартість кошика з податком
-  return undefined;
+  if (!Array.isArray(items)) return 0;
+  let subtotal = 0;
+  for (const item of items) {
+    if (item && typeof item.price === 'number' && typeof item.qty === 'number') subtotal += item.price * item.qty;
+  }
+  return Number((subtotal * (1 + taxRate)).toFixed(2));
 }
 
 /**
@@ -366,8 +505,9 @@ export function calculateCartTotalFunction(items, taxRate = 0.2) {
  * - Поверніть індекс збігу або -1.
  */
 export function findIndexOfElementFunction(arr, target) {
-  // Реалізуйте ручний пошук індексу
-  return undefined;
+  if (!Array.isArray(arr)) return -1;
+  for (let i = 0; i < arr.length; i++) if (arr[i] === target) return i;
+  return -1;
 }
 
 /**
@@ -379,8 +519,15 @@ export function findIndexOfElementFunction(arr, target) {
  * - Об'єднайте через separator.
  */
 export function cleanAndJoinWordsFunction(words, separator = ' - ') {
-  // Очистіть та зшийте слова
-  return undefined;
+  if (!Array.isArray(words)) return '';
+  const cleaned = [];
+  for (const word of words) {
+    if (typeof word === 'string') {
+      const value = word.trim();
+      if (value !== '') cleaned.push(value);
+    }
+  }
+  return cleaned.join(separator);
 }
 
 /**
@@ -391,8 +538,8 @@ export function cleanAndJoinWordsFunction(words, separator = ' - ') {
  * - Поверніть функцію, що інкрементує count і повертає шаблонний рядок.
  */
 export function createIdGenerator(prefix = 'item') {
-  // Реалізуйте генератор унікальних ID
-  return undefined;
+  let count = 0;
+  return () => `${prefix}_${++count}`;
 }
 
 /**
@@ -404,8 +551,13 @@ export function createIdGenerator(prefix = 'item') {
  * - Поверніть sum / totalCount.
  */
 export function createRunningAverage() {
-  // Обчислюйте середнє арифметичне на льоту
-  return undefined;
+  let sum = 0;
+  let totalCount = 0;
+  return num => {
+    sum += num;
+    totalCount++;
+    return sum / totalCount;
+  };
 }
 
 /**
@@ -417,8 +569,13 @@ export function createRunningAverage() {
  * - Заповніть result[c][r] = matrix[r][c] за допомогою вкладених циклів.
  */
 export function transposeMatrix(matrix) {
-  // Транспонуйте матрицю
-  return undefined;
+  if (!Array.isArray(matrix) || matrix.length === 0 || !Array.isArray(matrix[0])) return [];
+  const result = [];
+  for (let c = 0; c < matrix[0].length; c++) {
+    result[c] = [];
+    for (let r = 0; r < matrix.length; r++) result[c][r] = matrix[r][c];
+  }
+  return result;
 }
 
 /**
@@ -430,8 +587,12 @@ export function transposeMatrix(matrix) {
  * - Поверніть очищений об'єкт.
  */
 export function sanitizeObjectKeys(obj, blacklist = ['password', 'token', 'secret']) {
-  // Видаліть конфіденційні ключі з об'єкта
-  return undefined;
+  const copy = obj && typeof obj === 'object' ? { ...obj } : {};
+  const blocked = Array.isArray(blacklist) ? blacklist.map(key => String(key).toLowerCase()) : [];
+  for (const key of Object.keys(copy)) {
+    if (blocked.includes(key.toLowerCase())) delete copy[key];
+  }
+  return copy;
 }
 
 /**
@@ -444,8 +605,29 @@ export function sanitizeObjectKeys(obj, blacklist = ['password', 'token', 'secre
  * - redo(): повертає скасований стан.
  */
 export function createHistoryManager(initialState) {
-  // Реалізуйте менеджер історії стану
-  return undefined;
+  const past = [];
+  let present = initialState;
+  const future = [];
+  return {
+    getState: () => present,
+    set: newVal => {
+      past.push(present);
+      present = newVal;
+      future.length = 0;
+    },
+    undo: () => {
+      if (past.length === 0) return present;
+      future.push(present);
+      present = past.pop();
+      return present;
+    },
+    redo: () => {
+      if (future.length === 0) return present;
+      past.push(present);
+      present = future.pop();
+      return present;
+    }
+  };
 }
 
 /**
@@ -457,8 +639,24 @@ export function createHistoryManager(initialState) {
  * - Поверніть масив елементів.
  */
 export function flattenMatrixBySpiral(matrix) {
-  // Обійдіть матрицю по спіралі
-  return undefined;
+  if (!Array.isArray(matrix) || matrix.length === 0) return [];
+  const result = [];
+  let top = 0, bottom = matrix.length - 1, left = 0, right = (matrix[0]?.length || 0) - 1;
+  while (top <= bottom && left <= right) {
+    for (let c = left; c <= right; c++) result.push(matrix[top][c]);
+    top++;
+    for (let r = top; r <= bottom; r++) result.push(matrix[r][right]);
+    right--;
+    if (top <= bottom) {
+      for (let c = right; c >= left; c--) result.push(matrix[bottom][c]);
+      bottom--;
+    }
+    if (left <= right) {
+      for (let r = bottom; r >= top; r--) result.push(matrix[r][left]);
+      left++;
+    }
+  }
+  return result;
 }
 
 /**
@@ -470,8 +668,23 @@ export function flattenMatrixBySpiral(matrix) {
  * - emit викликає всі підписані функції для даної події з аргументом data.
  */
 export function createEventListenerHub() {
-  // Реалізуйте менеджер подій
-  return undefined;
+  const events = new Map();
+  return {
+    on: (event, callback) => {
+      if (!events.has(event)) events.set(event, []);
+      events.get(event).push(callback);
+    },
+    emit: (event, data) => {
+      if (!events.has(event)) return;
+      for (const callback of [...events.get(event)]) callback(data);
+    },
+    off: (event, callback) => {
+      if (!events.has(event)) return;
+      const callbacks = events.get(event);
+      const index = callbacks.indexOf(callback);
+      if (index !== -1) callbacks.splice(index, 1);
+    }
+  };
 }
 
 /**
@@ -483,8 +696,13 @@ export function createEventListenerHub() {
  * - Поверніть кількість входжень.
  */
 export function countOccurrencesInMatrix(matrix, target) {
-  // Підрахуйте кількість входжень target у матриці
-  return undefined;
+  if (!Array.isArray(matrix)) return 0;
+  let count = 0;
+  for (let r = 0; r < matrix.length; r++) {
+    if (!Array.isArray(matrix[r])) continue;
+    for (let c = 0; c < matrix[r].length; c++) if (matrix[r][c] === target) count++;
+  }
+  return count;
 }
 
 /**
@@ -496,8 +714,22 @@ export function countOccurrencesInMatrix(matrix, target) {
  * - getWinner повертає ім'я кандидата з найбільшою кількістю голосів.
  */
 export function createVotingSystem() {
-  // Реалізуйте систему голосування
-  return undefined;
+  const votes = {};
+  return {
+    vote: candidate => { votes[candidate] = (votes[candidate] || 0) + 1; },
+    getResults: () => ({ ...votes }),
+    getWinner: () => {
+      let winner = null;
+      let highest = -1;
+      for (const candidate of Object.keys(votes)) {
+        if (votes[candidate] > highest) {
+          highest = votes[candidate];
+          winner = candidate;
+        }
+      }
+      return winner;
+    }
+  };
 }
 
 /**
@@ -509,7 +741,19 @@ export function createVotingSystem() {
  * - Додайте метод flush() для примусового скидання залишку.
  */
 export function createBatchAggregator(batchSize = 3, onFlush) {
-  // Накопичуйте та скидайте пачки елементів
-  return undefined;
+  const buffer = [];
+  const flush = () => {
+    if (buffer.length === 0) return;
+    const batch = [...buffer];
+    buffer.length = 0;
+    if (typeof onFlush === 'function') onFlush(batch);
+  };
+  return {
+    add: item => {
+      buffer.push(item);
+      if (buffer.length >= batchSize) flush();
+    },
+    flush
+  };
 }
 

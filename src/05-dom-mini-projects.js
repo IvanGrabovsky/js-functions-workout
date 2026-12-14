@@ -13,8 +13,11 @@
  * - Поверніть елемент кнопки.
  */
 export function createCounterButton(initialCount = 0) {
-  // Створіть та поверніть кнопку-лічильник
-  return undefined;
+  let count = initialCount;
+  const button = document.createElement("button");
+  button.textContent = `Кліків: ${count}`;
+  button.addEventListener("click", () => { count += 1; button.textContent = `Кліків: ${count}`; });
+  return button;
 }
 
 /**
@@ -27,8 +30,15 @@ export function createCounterButton(initialCount = 0) {
  * - Поверніть кнопку.
  */
 export function createThemeToggle(targetContainer) {
-  // Реалізуйте кнопку перемикання теми
-  return undefined;
+  const button = document.createElement("button");
+  button.textContent = "🌙 Темна тема";
+  button.addEventListener("click", () => {
+    if (targetContainer && targetContainer.classList) {
+      targetContainer.classList.toggle("dark-theme");
+      button.textContent = targetContainer.classList.contains("dark-theme") ? "☀️ Світла тема" : "🌙 Темна тема";
+    }
+  });
+  return button;
 }
 
 /**
@@ -41,8 +51,10 @@ export function createThemeToggle(targetContainer) {
  * - Поверніть елемент.
  */
 export function createStatusBadge(status, label) {
-  // Створіть стилізований бейдж
-  return undefined;
+  const badge = document.createElement("span");
+  badge.className = `badge badge-${status}`;
+  badge.textContent = label;
+  return badge;
 }
 
 /**
@@ -55,8 +67,19 @@ export function createStatusBadge(status, label) {
  * - Поверніть елемент li.
  */
 export function createTodoItem(taskText, onToggle, onDelete) {
-  // Створіть компонент елемента списку задач
-  return undefined;
+  const item = document.createElement("li");
+  item.className = "todo-item";
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  const text = document.createElement("span");
+  text.textContent = taskText;
+  const button = document.createElement("button");
+  button.className = "btn-delete";
+  button.textContent = "Видалити";
+  checkbox.addEventListener("change", () => { if (typeof onToggle === "function") onToggle(checkbox.checked); });
+  button.addEventListener("click", () => { if (typeof onDelete === "function") onDelete(); });
+  item.append(checkbox, text, button);
+  return item;
 }
 
 /**
@@ -69,8 +92,18 @@ export function createTodoItem(taskText, onToggle, onDelete) {
  * - При кліку на заголовок змінюйте display тіла.
  */
 export function createAccordion(title, contentText) {
-  // Створіть елемент акордеона
-  return undefined;
+  const item = document.createElement("div");
+  item.className = "accordion-item";
+  const header = document.createElement("button");
+  header.className = "accordion-header";
+  header.textContent = title;
+  const body = document.createElement("div");
+  body.className = "accordion-body";
+  body.textContent = contentText;
+  body.style.display = "none";
+  header.addEventListener("click", () => { body.style.display = body.style.display === "none" ? "block" : "none"; });
+  item.append(header, body);
+  return item;
 }
 
 /**
@@ -83,8 +116,15 @@ export function createAccordion(title, contentText) {
  * - Поверніть створений toast.
  */
 export function createToastAlert(message, type = 'info') {
-  // Створіть спливаюче повідомлення toast
-  return undefined;
+  const toast = document.createElement("div");
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  const close = document.createElement("button");
+  close.className = "toast-close";
+  close.innerHTML = "&times;";
+  close.addEventListener("click", () => toast.remove());
+  toast.appendChild(close);
+  return toast;
 }
 
 /**
@@ -96,8 +136,13 @@ export function createToastAlert(message, type = 'info') {
  * - Поверніть кнопку.
  */
 export function createCopyButton(textToCopy, onCopied) {
-  // Створіть кнопку копіювання
-  return undefined;
+  const button = document.createElement("button");
+  button.textContent = "📋 Копіювати";
+  button.addEventListener("click", () => {
+    button.textContent = "✓ Скопійовано!";
+    if (typeof onCopied === "function") onCopied(textToCopy);
+  });
+  return button;
 }
 
 /**
@@ -109,8 +154,23 @@ export function createCopyButton(textToCopy, onCopied) {
  * - Поверніть елемент картки.
  */
 export function createProductCard(product) {
-  // Створіть картку товару
-  return undefined;
+  const card = document.createElement("div");
+  card.className = "product-card";
+  const title = document.createElement("h3");
+  title.textContent = product?.title ?? "";
+  card.appendChild(title);
+  const price = Number(product?.price) || 0;
+  const discount = Number(product?.discountPercent) || 0;
+  if (discount) {
+    const oldPrice = document.createElement("del");
+    oldPrice.textContent = `${price.toFixed(2)} ₴`;
+    card.appendChild(oldPrice);
+  }
+  const finalPrice = document.createElement("span");
+  finalPrice.className = "final-price";
+  finalPrice.textContent = `${(price * (1 - discount / 100)).toFixed(2)} ₴`;
+  card.appendChild(finalPrice);
+  return card;
 }
 
 /**
@@ -122,8 +182,30 @@ export function createProductCard(product) {
  * - Поверніть контейнер вкладок.
  */
 export function createTabsComponent(tabsList) {
-  // Створіть інтерактивні вкладки
-  return undefined;
+  const container = document.createElement("div");
+  container.className = "tabs-container";
+  const nav = document.createElement("nav");
+  nav.className = "tabs-nav";
+  const pane = document.createElement("div");
+  pane.className = "tab-pane";
+  const list = Array.isArray(tabsList) ? tabsList : [];
+  const buttons = [];
+  list.forEach((tab, index) => {
+    const button = document.createElement("button");
+    button.className = "tab-btn";
+    button.textContent = tab.label;
+    if (index === 0) button.classList.add("active");
+    button.addEventListener("click", () => {
+      buttons.forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+      pane.textContent = tab.content;
+    });
+    buttons.push(button);
+    nav.appendChild(button);
+  });
+  if (list.length) pane.textContent = list[0].content;
+  container.append(nav, pane);
+  return container;
 }
 
 /**
@@ -136,8 +218,20 @@ export function createTabsComponent(tabsList) {
  * - Поверніть контейнер meter.
  */
 export function createPasswordStrengthMeter(inputElement) {
-  // Створіть смужку надійності пароля
-  return undefined;
+  const meter = document.createElement("div");
+  meter.className = "strength-meter";
+  const bar = document.createElement("div");
+  bar.className = "meter-bar";
+  meter.appendChild(bar);
+  if (inputElement) {
+    inputElement.addEventListener("input", () => {
+      const length = inputElement.value.length;
+      if (length < 6) { bar.style.width = "33%"; bar.style.backgroundColor = "red"; }
+      else if (length <= 9) { bar.style.width = "66%"; bar.style.backgroundColor = "orange"; }
+      else { bar.style.width = "100%"; bar.style.backgroundColor = "green"; }
+    });
+  }
+  return meter;
 }
 
 /**
@@ -150,8 +244,14 @@ export function createPasswordStrengthMeter(inputElement) {
  * - Поверніть кнопку.
  */
 export function createShowPasswordToggle(passwordInput) {
-  // Реалізуйте кнопку перемикання видимості пароля
-  return undefined;
+  const button = document.createElement("button");
+  button.textContent = "👁️";
+  button.addEventListener("click", () => {
+    if (!passwordInput) return;
+    passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+    button.textContent = passwordInput.type === "password" ? "👁️" : "🙈";
+  });
+  return button;
 }
 
 /**
@@ -163,8 +263,22 @@ export function createShowPasswordToggle(passwordInput) {
  * - Поверніть контейнер палітри.
  */
 export function createColorPalettePicker(colorsArray, onSelectColor) {
-  // Створіть палітру вибору кольору
-  return undefined;
+  const palette = document.createElement("div");
+  palette.className = "color-palette";
+  const buttons = [];
+  for (const color of Array.isArray(colorsArray) ? colorsArray : []) {
+    const button = document.createElement("button");
+    button.className = "color-swatch";
+    button.style.backgroundColor = color;
+    button.addEventListener("click", () => {
+      buttons.forEach(item => item.classList.remove("selected"));
+      button.classList.add("selected");
+      if (typeof onSelectColor === "function") onSelectColor(color);
+    });
+    buttons.push(button);
+    palette.appendChild(button);
+  }
+  return palette;
 }
 
 /**
@@ -177,8 +291,17 @@ export function createColorPalettePicker(colorsArray, onSelectColor) {
  * - Додавайте/знімайте клас 'limit-exceeded' якщо залишок < 0.
  */
 export function createCharCounter(textareaElement, maxChars = 100) {
-  // Створіть лічильник залишку символів
-  return undefined;
+  const counter = document.createElement("span");
+  counter.className = "char-counter";
+  counter.textContent = `${maxChars} залишилось`;
+  if (textareaElement) {
+    textareaElement.addEventListener("input", () => {
+      const remaining = maxChars - textareaElement.value.length;
+      counter.textContent = `${remaining} залишилось`;
+      counter.classList.toggle("limit-exceeded", remaining < 0);
+    });
+  }
+  return counter;
 }
 
 /**
@@ -190,8 +313,26 @@ export function createCharCounter(textareaElement, maxChars = 100) {
  * - Поверніть бекдроп.
  */
 export function createModalDialog(title, contentText, onClose) {
-  // Створіть модальне вікно
-  return undefined;
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  const dialog = document.createElement("div");
+  dialog.className = "modal-dialog";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  const close = document.createElement("button");
+  close.className = "modal-close";
+  close.innerHTML = "&times;";
+  const text = document.createElement("div");
+  text.textContent = contentText;
+  dialog.append(heading, close, text);
+  backdrop.appendChild(dialog);
+  const closeModal = () => {
+    backdrop.remove();
+    if (typeof onClose === "function") onClose();
+  };
+  close.addEventListener("click", closeModal);
+  backdrop.addEventListener("click", event => { if (event.target === backdrop) closeModal(); });
+  return backdrop;
 }
 
 /**
@@ -204,8 +345,23 @@ export function createModalDialog(title, contentText, onClose) {
  * - Поверніть контейнер.
  */
 export function createFilterableList(itemsArray) {
-  // Створіть список із живим пошуком
-  return undefined;
+  const box = document.createElement("div");
+  box.className = "filter-list-box";
+  const input = document.createElement("input");
+  input.className = "filter-input";
+  const list = document.createElement("ul");
+  list.className = "items-list";
+  for (const itemText of Array.isArray(itemsArray) ? itemsArray : []) {
+    const li = document.createElement("li");
+    li.textContent = itemText;
+    list.appendChild(li);
+  }
+  input.addEventListener("input", () => {
+    const query = input.value.toLowerCase();
+    list.querySelectorAll("li").forEach(li => { li.style.display = li.textContent.toLowerCase().includes(query) ? "" : "none"; });
+  });
+  box.append(input, list);
+  return box;
 }
 
 /**
@@ -218,8 +374,27 @@ export function createFilterableList(itemsArray) {
  * - Поверніть nav.
  */
 export function createBreadcrumbsNav(crumbs) {
-  // Створіть навігаційні хлібні крихти
-  return undefined;
+  const nav = document.createElement("nav");
+  nav.className = "breadcrumbs";
+  const ol = document.createElement("ol");
+  const list = Array.isArray(crumbs) ? crumbs : [];
+  list.forEach((crumb, index) => {
+    const li = document.createElement("li");
+    if (index === list.length - 1) {
+      const current = document.createElement("span");
+      current.className = "current";
+      current.textContent = crumb.label;
+      li.appendChild(current);
+    } else {
+      const link = document.createElement("a");
+      link.href = crumb.url;
+      link.textContent = crumb.label;
+      li.appendChild(link);
+    }
+    ol.appendChild(li);
+  });
+  nav.appendChild(ol);
+  return nav;
 }
 
 /**
@@ -232,8 +407,12 @@ export function createBreadcrumbsNav(crumbs) {
  * - Поверніть div.
  */
 export function createAvatarWithInitials(fullName, bgColor = '#3ecf8e') {
-  // Створіть аватар користувача з ініціалами
-  return undefined;
+  const avatar = document.createElement("div");
+  avatar.className = "user-avatar";
+  avatar.style.backgroundColor = bgColor;
+  const words = typeof fullName === "string" ? fullName.trim().split(/\s+/).filter(Boolean) : [];
+  avatar.textContent = words.length ? (words.length === 1 ? words[0][0] : `${words[0][0]}${words[words.length - 1][0]}`) : "";
+  return avatar;
 }
 
 /**
@@ -245,8 +424,22 @@ export function createAvatarWithInitials(fullName, bgColor = '#3ecf8e') {
  * - Поверніть контейнер рейтингу.
  */
 export function createStarRating(totalStars = 5, onRatingSelect) {
-  // Створіть віджет вибору рейтингу зірочками
-  return undefined;
+  const widget = document.createElement("div");
+  widget.className = "star-rating";
+  const stars = [];
+  for (let value = 1; value <= totalStars; value++) {
+    const star = document.createElement("span");
+    star.className = "star";
+    star.dataset.val = String(value);
+    star.textContent = "★";
+    star.addEventListener("click", () => {
+      stars.forEach(item => item.classList.toggle("active", Number(item.dataset.val) <= value));
+      if (typeof onRatingSelect === "function") onRatingSelect(value);
+    });
+    stars.push(star);
+    widget.appendChild(star);
+  }
+  return widget;
 }
 
 /**
@@ -259,8 +452,23 @@ export function createStarRating(totalStars = 5, onRatingSelect) {
  * - Поверніть елемент.
  */
 export function createPaginationBar(totalPages, initialPage = 1, onPageChange) {
-  // Створіть панель пагінації
-  return undefined;
+  const bar = document.createElement("div");
+  bar.className = "pagination-bar";
+  const buttons = [];
+  for (let page = 1; page <= totalPages; page++) {
+    const button = document.createElement("button");
+    button.className = "page-btn";
+    button.textContent = String(page);
+    if (page === initialPage) button.classList.add("active");
+    button.addEventListener("click", () => {
+      buttons.forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+      if (typeof onPageChange === "function") onPageChange(page);
+    });
+    buttons.push(button);
+    bar.appendChild(button);
+  }
+  return bar;
 }
 
 /**
@@ -272,8 +480,14 @@ export function createPaginationBar(totalPages, initialPage = 1, onPageChange) {
  * - Поверніть { element, setProgress }.
  */
 export function createProgressBarWidget(initialPct = 0) {
-  // Створіть керований прогрес-бар
-  return undefined;
+  const track = document.createElement("div");
+  track.className = "progress-track";
+  const fill = document.createElement("div");
+  fill.className = "progress-fill";
+  track.appendChild(fill);
+  const setProgress = pct => { const bounded = Math.max(0, Math.min(100, Number(pct) || 0)); fill.style.width = `${bounded}%`; };
+  setProgress(initialPct);
+  return { element: track, setProgress };
 }
 
 /**
@@ -286,8 +500,33 @@ export function createProgressBarWidget(initialPct = 0) {
  * - Поверніть контейнер.
  */
 export function createTagInputComponent(onTagsUpdate) {
-  // Створіть інтерактивний компонент введення тегів
-  return undefined;
+  const box = document.createElement("div");
+  box.className = "tag-input-box";
+  const input = document.createElement("input");
+  input.placeholder = "Додати тег...";
+  box.appendChild(input);
+  const tags = [];
+  const update = () => { if (typeof onTagsUpdate === "function") onTagsUpdate(tags.slice()); };
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (!value) return;
+      tags.push(value);
+      const chip = document.createElement("span");
+      chip.className = "tag-chip";
+      chip.append(document.createTextNode(`${value} `));
+      const remove = document.createElement("span");
+      remove.className = "tag-remove";
+      remove.innerHTML = "&times;";
+      remove.addEventListener("click", () => { const index = tags.indexOf(value); if (index >= 0) tags.splice(index, 1); chip.remove(); update(); });
+      chip.appendChild(remove);
+      box.insertBefore(chip, input);
+      input.value = "";
+      update();
+    }
+  });
+  return box;
 }
 
 /**
@@ -300,8 +539,11 @@ export function createTagInputComponent(onTagsUpdate) {
  * - Поверніть element.
  */
 export function highlightSearchTermsInElement(element, keyword) {
-  // Підсвітіть ключові слова через тег mark
-  return undefined;
+  if (!element || typeof keyword !== "string" || !keyword.trim()) return element;
+  const text = element.textContent;
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\$&");
+  element.innerHTML = text.replace(new RegExp(escaped, "gi"), match => `<mark>${match}</mark>`);
+  return element;
 }
 
 /**
@@ -313,8 +555,27 @@ export function highlightSearchTermsInElement(element, keyword) {
  * - Поверніть контейнер віджета.
  */
 export function createTipCalculatorWidget() {
-  // Створіть калькулятор чайових
-  return undefined;
+  const widget = document.createElement("div");
+  widget.className = "tip-calc";
+  const bill = document.createElement("input");
+  bill.className = "inp-bill";
+  bill.type = "number";
+  const tip = document.createElement("input");
+  tip.className = "inp-tip";
+  tip.type = "number";
+  tip.value = "10";
+  const total = document.createElement("div");
+  total.className = "total-display";
+  const update = () => {
+    const billValue = Number(bill.value) || 0;
+    const tipValue = Number(tip.value) || 0;
+    total.textContent = `Разом: ${(billValue * (1 + tipValue / 100)).toFixed(2)} ₴`;
+  };
+  bill.addEventListener("input", update);
+  tip.addEventListener("input", update);
+  update();
+  widget.append(bill, tip, total);
+  return widget;
 }
 
 /**
@@ -327,8 +588,27 @@ export function createTipCalculatorWidget() {
  * - Поверніть таблицю.
  */
 export function createTableFromData(columns, dataRows) {
-  // Згенеруйте таблицю з колонок та рядків
-  return undefined;
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+  for (const column of Array.isArray(columns) ? columns : []) {
+    const th = document.createElement("th");
+    th.textContent = column.title;
+    headerRow.appendChild(th);
+  }
+  thead.appendChild(headerRow);
+  const tbody = document.createElement("tbody");
+  for (const rowData of Array.isArray(dataRows) ? dataRows : []) {
+    const row = document.createElement("tr");
+    for (const column of Array.isArray(columns) ? columns : []) {
+      const td = document.createElement("td");
+      td.textContent = rowData[column.key] ?? "";
+      row.appendChild(td);
+    }
+    tbody.appendChild(row);
+  }
+  table.append(thead, tbody);
+  return table;
 }
 
 /**
@@ -340,8 +620,20 @@ export function createTableFromData(columns, dataRows) {
  * - Поверніть віджет.
  */
 export function createPricingPlanSwitcher(monthlyPrice) {
-  // Створіть перемикач тарифів
-  return undefined;
+  const widget = document.createElement("div");
+  const monthly = document.createElement("button");
+  monthly.className = "plan-btn";
+  monthly.textContent = "Щомісяця";
+  const yearly = document.createElement("button");
+  yearly.className = "plan-btn";
+  yearly.textContent = "Щорічно (-20%)";
+  const price = document.createElement("div");
+  price.className = "plan-price";
+  price.textContent = `${monthlyPrice} ₴/місяць`;
+  monthly.addEventListener("click", () => { price.textContent = `${monthlyPrice} ₴/місяць`; });
+  yearly.addEventListener("click", () => { price.textContent = `${monthlyPrice * 0.8 * 12} ₴/рік`; });
+  widget.append(monthly, yearly, price);
+  return widget;
 }
 
 /**
@@ -353,8 +645,27 @@ export function createPricingPlanSwitcher(monthlyPrice) {
  * - Поверніть контейнер степпера.
  */
 export function createStepperInput(min = 0, max = 10, step = 1, initial = 1) {
-  // Створіть кроковий числовий перемикач
-  return undefined;
+  let value = initial;
+  const stepper = document.createElement("div");
+  stepper.className = "stepper";
+  const dec = document.createElement("button");
+  dec.className = "btn-dec";
+  dec.textContent = "-";
+  const display = document.createElement("span");
+  display.className = "val-display";
+  const inc = document.createElement("button");
+  inc.className = "btn-inc";
+  inc.textContent = "+";
+  const update = () => {
+    display.textContent = String(value);
+    dec.disabled = value <= min;
+    inc.disabled = value >= max;
+  };
+  dec.addEventListener("click", () => { value = Math.max(min, value - step); update(); });
+  inc.addEventListener("click", () => { value = Math.min(max, value + step); update(); });
+  update();
+  stepper.append(dec, display, inc);
+  return stepper;
 }
 
 /**
@@ -367,8 +678,17 @@ export function createStepperInput(min = 0, max = 10, step = 1, initial = 1) {
  * - Поверніть банер.
  */
 export function createAlertBanner(message, type = 'warning', isDismissible = true) {
-  // Створіть банер сповіщення
-  return undefined;
+  const banner = document.createElement("div");
+  banner.className = `alert alert-${type}`;
+  banner.append(document.createTextNode(message));
+  if (isDismissible) {
+    const close = document.createElement("button");
+    close.className = "alert-close";
+    close.innerHTML = "&times;";
+    close.addEventListener("click", () => { banner.style.opacity = "0"; banner.remove(); });
+    banner.appendChild(close);
+  }
+  return banner;
 }
 
 /**
@@ -380,8 +700,23 @@ export function createAlertBanner(message, type = 'warning', isDismissible = tru
  * - Поверніть елемент.
  */
 export function createCodeSnippetBlock(codeText, lang = 'javascript') {
-  // Створіть блок відображення фрагмента коду
-  return undefined;
+  const block = document.createElement("div");
+  block.className = "code-block";
+  const header = document.createElement("div");
+  header.className = "code-header";
+  const label = document.createElement("span");
+  label.textContent = lang;
+  const copy = document.createElement("button");
+  copy.className = "btn-copy-code";
+  copy.textContent = "Копіювати";
+  copy.addEventListener("click", () => { copy.textContent = "✓"; });
+  header.append(label, copy);
+  const pre = document.createElement("pre");
+  const code = document.createElement("code");
+  code.textContent = codeText;
+  pre.appendChild(code);
+  block.append(header, pre);
+  return block;
 }
 
 /**
@@ -393,8 +728,20 @@ export function createCodeSnippetBlock(codeText, lang = 'javascript') {
  * - Поверніть віджет.
  */
 export function createLikeCounterWidget(initialLikes = 0, initialDislikes = 0) {
-  // Створіть віджет оцінок
-  return undefined;
+  let likes = initialLikes;
+  let dislikes = initialDislikes;
+  const widget = document.createElement("div");
+  widget.className = "likes-widget";
+  const like = document.createElement("button");
+  like.className = "btn-like";
+  const dislike = document.createElement("button");
+  dislike.className = "btn-dislike";
+  const update = () => { like.textContent = `👍 ${likes}`; dislike.textContent = `👎 ${dislikes}`; };
+  like.addEventListener("click", () => { likes++; update(); });
+  dislike.addEventListener("click", () => { dislikes++; update(); });
+  update();
+  widget.append(like, dislike);
+  return widget;
 }
 
 /**
@@ -406,8 +753,20 @@ export function createLikeCounterWidget(initialLikes = 0, initialDislikes = 0) {
  * - Поверніть контейнер.
  */
 export function createLiveSearchHighlight(textParagraph) {
-  // Створіть живий пошук з підсвічуванням у тексті
-  return undefined;
+  const box = document.createElement("div");
+  box.className = "search-box";
+  const input = document.createElement("input");
+  input.placeholder = "Пошук у тексті...";
+  const paragraph = document.createElement("p");
+  paragraph.textContent = textParagraph;
+  input.addEventListener("input", () => {
+    const query = input.value.trim();
+    if (!query) { paragraph.textContent = textParagraph; return; }
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\$&");
+    paragraph.innerHTML = textParagraph.replace(new RegExp(escaped, "gi"), match => `<mark>${match}</mark>`);
+  });
+  box.append(input, paragraph);
+  return box;
 }
 
 /**
@@ -419,8 +778,19 @@ export function createLiveSearchHighlight(textParagraph) {
  * - Приховуйте бейдж при n <= 0.
  */
 export function createNotificationBadge(initialCount = 0) {
-  // Створіть бейдж сповіщень
-  return undefined;
+  const wrapper = document.createElement("div");
+  wrapper.className = "bell-wrapper";
+  const bell = document.createElement("span");
+  bell.textContent = "🔔";
+  const badge = document.createElement("span");
+  badge.className = "badge-count";
+  wrapper.append(bell, badge);
+  const setCount = count => {
+    badge.textContent = String(count);
+    badge.style.display = count <= 0 ? "none" : "";
+  };
+  setCount(initialCount);
+  return { element: wrapper, setCount };
 }
 
 /**
@@ -433,8 +803,24 @@ export function createNotificationBadge(initialCount = 0) {
  * - Поверніть початковий контейнер або елемент.
  */
 export function createInlineTextEditor(initialText, onSave) {
-  // Реалізуйте інлайн редактор тексту
-  return undefined;
+  const span = document.createElement("span");
+  span.className = "inline-text";
+  span.textContent = initialText;
+  span.addEventListener("dblclick", () => {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = span.textContent;
+    span.replaceWith(input);
+    input.focus();
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        span.textContent = input.value;
+        input.replaceWith(span);
+        if (typeof onSave === "function") onSave(input.value);
+      }
+    });
+  });
+  return span;
 }
 
 /**
@@ -446,8 +832,16 @@ export function createInlineTextEditor(initialText, onSave) {
  * - Поверніть елемент.
  */
 export function createSkeletonLoader() {
-  // Створіть скелетон завантаження
-  return undefined;
+  const card = document.createElement("div");
+  card.className = "skeleton-card";
+  const avatar = document.createElement("div");
+  avatar.className = "skeleton-avatar";
+  const short = document.createElement("div");
+  short.className = "skeleton-line short";
+  const line = document.createElement("div");
+  line.className = "skeleton-line";
+  card.append(avatar, short, line);
+  return card;
 }
 
 /**
@@ -459,8 +853,21 @@ export function createSkeletonLoader() {
  * - Поверніть контейнер field-group.
  */
 export function createValidationFeedbackInput(validateFn, errorMsg) {
-  // Створіть поле з валідацією по blur
-  return undefined;
+  const group = document.createElement("div");
+  group.className = "field-group";
+  const input = document.createElement("input");
+  input.className = "form-input";
+  const error = document.createElement("div");
+  error.className = "error-label";
+  error.style.display = "none";
+  error.textContent = errorMsg;
+  input.addEventListener("blur", () => {
+    const valid = typeof validateFn === "function" ? validateFn(input.value) : true;
+    input.classList.toggle("is-invalid", !valid);
+    error.style.display = valid ? "none" : "block";
+  });
+  group.append(input, error);
+  return group;
 }
 
 /**
@@ -472,8 +879,26 @@ export function createValidationFeedbackInput(validateFn, errorMsg) {
  * - Поверніть карусель.
  */
 export function createImageCarousel(imageUrls) {
-  // Реалізуйте слайдер зображень
-  return undefined;
+  const carousel = document.createElement("div");
+  carousel.className = "carousel";
+  const image = document.createElement("img");
+  const urls = Array.isArray(imageUrls) ? imageUrls : [];
+  let index = 0;
+  if (urls.length) image.src = urls[0];
+  const controls = document.createElement("div");
+  controls.className = "controls";
+  const prev = document.createElement("button");
+  prev.className = "btn-prev";
+  prev.innerHTML = "&lt;";
+  const next = document.createElement("button");
+  next.className = "btn-next";
+  next.innerHTML = "&gt;";
+  const update = () => { if (urls.length) image.src = urls[index]; };
+  prev.addEventListener("click", () => { if (urls.length) { index = (index - 1 + urls.length) % urls.length; update(); } });
+  next.addEventListener("click", () => { if (urls.length) { index = (index + 1) % urls.length; update(); } });
+  controls.append(prev, next);
+  carousel.append(image, controls);
+  return carousel;
 }
 
 /**
@@ -485,8 +910,26 @@ export function createImageCarousel(imageUrls) {
  * - Поверніть панель.
  */
 export function createCollapsiblePanel(titleText, bodyHtml) {
-  // Створіть панель зі згортанням
-  return undefined;
+  const panel = document.createElement("div");
+  panel.className = "panel";
+  const header = document.createElement("div");
+  header.className = "panel-header";
+  const title = document.createElement("span");
+  title.textContent = titleText;
+  const toggle = document.createElement("button");
+  toggle.className = "toggle-btn";
+  toggle.textContent = "-";
+  header.append(title, toggle);
+  const body = document.createElement("div");
+  body.className = "panel-body";
+  body.innerHTML = bodyHtml;
+  toggle.addEventListener("click", () => {
+    const hidden = body.style.display === "none";
+    body.style.display = hidden ? "" : "none";
+    toggle.textContent = hidden ? "-" : "+";
+  });
+  panel.append(header, body);
+  return panel;
 }
 
 /**
@@ -499,8 +942,40 @@ export function createCollapsiblePanel(titleText, bodyHtml) {
  * - Поверніть контейнер.
  */
 export function createSearchableDropdown(optionsArray, onSelect) {
-  // Реалізуйте селект з фільтрацією опцій
-  return undefined;
+  const dropdown = document.createElement("div");
+  dropdown.className = "dropdown";
+  const trigger = document.createElement("button");
+  trigger.className = "dropdown-trigger";
+  trigger.textContent = "Оберіть...";
+  const menu = document.createElement("div");
+  menu.className = "dropdown-menu";
+  menu.style.display = "none";
+  const search = document.createElement("input");
+  search.className = "dropdown-search";
+  search.placeholder = "Пошук...";
+  const list = document.createElement("ul");
+  list.className = "dropdown-options";
+  const options = Array.isArray(optionsArray) ? optionsArray : [];
+  const render = query => {
+    list.textContent = "";
+    for (const option of options) {
+      if (!String(option).toLowerCase().includes(query.toLowerCase())) continue;
+      const li = document.createElement("li");
+      li.textContent = option;
+      li.addEventListener("click", () => {
+        trigger.textContent = option;
+        menu.style.display = "none";
+        if (typeof onSelect === "function") onSelect(option);
+      });
+      list.appendChild(li);
+    }
+  };
+  trigger.addEventListener("click", () => { menu.style.display = menu.style.display === "none" ? "block" : "none"; });
+  search.addEventListener("input", () => render(search.value));
+  render("");
+  menu.append(search, list);
+  dropdown.append(trigger, menu);
+  return dropdown;
 }
 
 /**
@@ -513,8 +988,17 @@ export function createSearchableDropdown(optionsArray, onSelect) {
  * - Поверніть кнопку.
  */
 export function createScrollToTopButton(targetContainer) {
-  // Створіть кнопку повернення на початок сторінки
-  return undefined;
+  const button = document.createElement("button");
+  button.className = "btn-scroll-top";
+  button.textContent = "⬆";
+  button.style.display = "none";
+  if (targetContainer) {
+    targetContainer.addEventListener("scroll", () => { button.style.display = targetContainer.scrollTop > 200 ? "block" : "none"; });
+  }
+  button.addEventListener("click", () => {
+    if (targetContainer && typeof targetContainer.scrollTo === "function") targetContainer.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  return button;
 }
 
 /**
@@ -526,8 +1010,35 @@ export function createScrollToTopButton(targetContainer) {
  * - Поверніть віджет.
  */
 export function createCountdownTimerWidget(initialSeconds, onComplete) {
-  // Створіть віджет таймера
-  return undefined;
+  let remaining = initialSeconds;
+  let interval = null;
+  const widget = document.createElement("div");
+  widget.className = "timer-widget";
+  const time = document.createElement("div");
+  time.className = "timer-time";
+  const start = document.createElement("button");
+  start.className = "btn-start";
+  start.textContent = "Старт";
+  const stop = document.createElement("button");
+  stop.className = "btn-stop";
+  stop.textContent = "Стоп";
+  const render = () => {
+    const seconds = Math.max(0, remaining);
+    const minutes = Math.floor(seconds / 60);
+    time.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  };
+  start.addEventListener("click", () => {
+    if (interval) return;
+    interval = setInterval(() => {
+      remaining--;
+      render();
+      if (remaining <= 0) { clearInterval(interval); interval = null; if (typeof onComplete === "function") onComplete(); }
+    }, 1000);
+  });
+  stop.addEventListener("click", () => { if (interval) { clearInterval(interval); interval = null; } });
+  render();
+  widget.append(time, start, stop);
+  return widget;
 }
 
 /**
@@ -540,7 +1051,19 @@ export function createCountdownTimerWidget(initialSeconds, onComplete) {
  * - Якщо помилок немає — зберіть дані форми та викличте onSubmitSuccess.
  */
 export function createMiniFormValidator(formElement, onSubmitSuccess) {
-  // Реалізуйте валідацію форми перед відправкою
-  return undefined;
+  formElement.addEventListener("submit", event => {
+    event.preventDefault();
+    const inputs = formElement.querySelectorAll("input[required]");
+    let valid = true;
+    const data = {};
+    inputs.forEach(input => {
+      const empty = input.value.trim() === "";
+      input.classList.toggle("field-error", empty);
+      if (empty) valid = false;
+      if (input.name) data[input.name] = input.value;
+    });
+    if (valid && typeof onSubmitSuccess === "function") onSubmitSuccess(data);
+  });
+  return formElement;
 }
 
