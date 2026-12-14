@@ -462,12 +462,12 @@ export function calculateTaxDiscount(basePrice, discountPercent = 0, taxPercent 
 
 /**
  * Завдання 1.37: Обмеження числа в діапазоні (Clamp Helper) (Базовий рівень)
- * Напишіть функцію clampNumber(val, min, max), яка обмежує число val між мінімальним та максимальним значенням. Якщо val < min — повертає min, якщо val > max — повертає max, інакше val.
+ * Напишіть функцію clampToRange(val, min, max), яка обмежує число val між мінімальним та максимальним значенням. Якщо val < min — повертає min, якщо val > max — повертає max, інакше val.
  * Вимоги:
  * - Використайте Math.min та Math.max або умови if.
  * - Поверніть обмежене число.
  */
-export function clampNumber(val, min, max) {
+export function clampToRange(val, min, max) {
   // Обмежте число діапазоном
   return undefined;
 }

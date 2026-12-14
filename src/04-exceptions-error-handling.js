@@ -1,6 +1,6 @@
 /**
  * Частина 4: Винятки та обробка помилок (try...catch...finally, throw)
- * Що таке виняток, типи стандартних помилок (TypeError, RangeError тощо), try catch finally, оператор throw, кастомні класи помилок, defensive programming.
+ * Що таке виняток, типи стандартних помилок, try/catch/finally, оператор throw, кастомні помилки та defensive programming.
  */
 
 /**

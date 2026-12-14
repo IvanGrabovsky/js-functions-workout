@@ -1,4 +1,4 @@
-// Catalog metadata and encrypted mentor vault.
+// Task metadata is public; mentor solutions remain encrypted.
 
 export const MODULES = [
   {
@@ -13,7 +13,7 @@ export const MODULES = [
     "id": "02-scope-hoisting-closures",
     "title": "Частина 2: Області видимості, Hoisting та Замикання (з циклами й масивами)",
     "shortTitle": "2. Області видимості та замикання",
-    "desc": "Scope (Global, Function, Block), Scope Chain, Hoisting var vs let/const, Closures (замикання), приватний стан, робота з 2D матрицями, циклами й масивами."
+    "desc": "Scope (Global, Function, Block), Scope Chain, Hoisting var vs let/const, Closures (замикання), приватний стан, робота з 2D-матрицями, циклами й масивами."
   },
   {
     "idx": 3,
@@ -27,14 +27,21 @@ export const MODULES = [
     "id": "04-exceptions-error-handling",
     "title": "Частина 4: Винятки та обробка помилок (try...catch...finally, throw)",
     "shortTitle": "4. Винятки та try...catch...finally",
-    "desc": "Що таке виняток, типи стандартних помилок (TypeError, RangeError тощо), try catch finally, оператор throw, кастомні класи помилок, defensive programming."
+    "desc": "Що таке виняток, типи стандартних помилок, try/catch/finally, оператор throw, кастомні помилки та defensive programming."
   },
   {
     "idx": 5,
     "id": "05-dom-mini-projects",
     "title": "Частина 5: DOM Міні-проекти (Інтерактивні компоненти та HTML/CSS)",
     "shortTitle": "5. DOM Міні-проекти",
-    "desc": "Створення та маніпуляція DOM-елементами, робота з подіями (click, input, change, submit), перемикання класів, таби, модалки, списки задач, форми та анімації."
+    "desc": "Створення та маніпуляція DOM-елементами, робота з подіями, перемикання класів, таби, модалки, списки задач, форми та анімації."
+  },
+  {
+    "idx": 6,
+    "id": "06-integrated-objects-practice",
+    "title": "Частина 6: Прикладні функції та робота з об’єктами",
+    "shortTitle": "6. Функції, масиви й об’єкти",
+    "desc": "Практика функцій із циклами, рядками, масивами та об’єктами: обробка записів, пошук, групування, підрахунки та формування коротких звітів."
   }
 ];
 
@@ -1153,10 +1160,10 @@ export const ALL_TASKS = [
   {
     "id": "1.37",
     "moduleIdx": 1,
-    "name": "clampNumber",
+    "name": "clampToRange",
     "title": "Обмеження числа в діапазоні (Clamp Helper)",
     "level": "Базовий рівень",
-    "goal": "Напишіть функцію clampNumber(val, min, max), яка обмежує число val між мінімальним та максимальним значенням. Якщо val < min — повертає min, якщо val > max — повертає max, інакше val.",
+    "goal": "Напишіть функцію clampToRange(val, min, max), яка обмежує число val між мінімальним та максимальним значенням. Якщо val < min — повертає min, якщо val > max — повертає max, інакше val.",
     "reqs": [
       "Використайте Math.min та Math.max або умови if.",
       "Поверніть обмежене число."
@@ -1165,15 +1172,15 @@ export const ALL_TASKS = [
     "starterBody": "// Обмежте число діапазоном",
     "tests": [
       {
-        "expr": "clampNumber(15, 0, 10)",
+        "expr": "clampToRange(15, 0, 10)",
         "expected": 10
       },
       {
-        "expr": "clampNumber(-5, 0, 10)",
+        "expr": "clampToRange(-5, 0, 10)",
         "expected": 0
       },
       {
-        "expr": "clampNumber(7, 0, 10)",
+        "expr": "clampToRange(7, 0, 10)",
         "expected": 7
       }
     ]
@@ -5887,6 +5894,563 @@ export const ALL_TASKS = [
         "expected": true
       }
     ]
+  },
+  {
+    "id": "6.1",
+    "moduleIdx": 6,
+    "name": "getCompletedQuestTitles",
+    "title": "Космічні квести: список виконаних місій",
+    "level": "Базовий рівень",
+    "goal": "Напишіть getCompletedQuestTitles(quests), яка повертає назви лише завершених квестів. Пропускайте записи без рядкової назви або з порожньою назвою.",
+    "reqs": [
+      "Переберіть масив циклом.",
+      "Перевірте поле completed та рядок title.",
+      "Приберіть зайві пробіли в назвах."
+    ],
+    "starterParams": "quests",
+    "starterBody": "// Поверніть масив назв завершених квестів",
+    "tests": [
+      {
+        "expr": "getCompletedQuestTitles([{ title: 'Місячна база', completed: true }, { title: 'Марс', completed: false }, { title: '  Орбіта  ', completed: true }])",
+        "expected": [
+          "Місячна база",
+          "Орбіта"
+        ]
+      },
+      {
+        "expr": "getCompletedQuestTitles([{ title: ' ', completed: true }, { title: 'Сигнал', completed: 1 }])",
+        "expected": []
+      },
+      {
+        "expr": "getCompletedQuestTitles([])",
+        "expected": []
+      },
+      {
+        "expr": "getCompletedQuestTitles([{ title: 'Фінал', completed: true }, null, { title: 'Текст без статусу' }, { title: 'Текстовий статус', completed: 'true' }])",
+        "expected": [
+          "Фінал"
+        ]
+      },
+      {
+        "expr": "getCompletedQuestTitles('not an array')",
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "6.2",
+    "moduleIdx": 6,
+    "name": "calculateInventoryValue",
+    "title": "Інвентар геймера: загальна вартість",
+    "level": "Базовий рівень",
+    "goal": "Напишіть calculateInventoryValue(items), яка підсумовує price × quantity для коректних предметів інвентарю.",
+    "reqs": [
+      "Переберіть список предметів.",
+      "Враховуйте лише числові невід’ємні price та quantity.",
+      "Для некоректного списку поверніть 0."
+    ],
+    "starterParams": "items",
+    "starterBody": "// Обчисліть загальну вартість інвентарю",
+    "tests": [
+      {
+        "expr": "calculateInventoryValue([{ price: 20, quantity: 3 }, { price: 5, quantity: 2 }])",
+        "expected": 70
+      },
+      {
+        "expr": "calculateInventoryValue([{ price: 10, quantity: -1 }, { price: '5', quantity: 2 }, { price: 4, quantity: 1 }])",
+        "expected": 4
+      },
+      {
+        "expr": "calculateInventoryValue(null)",
+        "expected": 0
+      },
+      {
+        "expr": "calculateInventoryValue([{ price: 0, quantity: 8 }, { price: 3.5, quantity: 2 }])",
+        "expected": 7
+      },
+      {
+        "expr": "calculateInventoryValue([{ price: Infinity, quantity: 2 }, { price: 8, quantity: NaN }, null])",
+        "expected": 0
+      },
+      {
+        "expr": "calculateInventoryValue([])",
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "id": "6.3",
+    "moduleIdx": 6,
+    "name": "createPlayerCard",
+    "title": "Картка гравця: зібрати дані з об’єкта",
+    "level": "Базовий рівень",
+    "goal": "Напишіть createPlayerCard(player), яка повертає об’єкт { name, level, badgeCount, hasRareBadge }. Якщо даних немає, використайте ім’я 'Гість', рівень 1 і порожній список значків.",
+    "reqs": [
+      "Безпечно прочитайте властивості об’єкта.",
+      "Порахуйте значки у масиві badges.",
+      "hasRareBadge має бути true, якщо є значок зі значенням rare: true."
+    ],
+    "starterParams": "player",
+    "starterBody": "// Поверніть коротку картку гравця",
+    "tests": [
+      {
+        "expr": "createPlayerCard({ name: '  Луна ', level: 7, badges: [{ name: 'Зірка' }, { name: 'Комета', rare: true }] })",
+        "expected": {
+          "name": "Луна",
+          "level": 7,
+          "badgeCount": 2,
+          "hasRareBadge": true
+        }
+      },
+      {
+        "expr": "createPlayerCard({ name: '', level: 0, badges: [] })",
+        "expected": {
+          "name": "Гість",
+          "level": 1,
+          "badgeCount": 0,
+          "hasRareBadge": false
+        }
+      },
+      {
+        "expr": "createPlayerCard(null)",
+        "expected": {
+          "name": "Гість",
+          "level": 1,
+          "badgeCount": 0,
+          "hasRareBadge": false
+        }
+      },
+      {
+        "expr": "createPlayerCard({ name: 'Іра', level: 2, badges: [{ rare: false }, null] })",
+        "expected": {
+          "name": "Іра",
+          "level": 2,
+          "badgeCount": 2,
+          "hasRareBadge": false
+        }
+      },
+      {
+        "expr": "createPlayerCard({ name: 42, level: NaN, badges: 'one' })",
+        "expected": {
+          "name": "Гість",
+          "level": 1,
+          "badgeCount": 0,
+          "hasRareBadge": false
+        }
+      },
+      {
+        "expr": "createPlayerCard(undefined)",
+        "expected": {
+          "name": "Гість",
+          "level": 1,
+          "badgeCount": 0,
+          "hasRareBadge": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "6.4",
+    "moduleIdx": 6,
+    "name": "groupTracksByMood",
+    "title": "Музичний плейлист: згрупувати треки за настроєм",
+    "level": "Середній рівень",
+    "goal": "Напишіть groupTracksByMood(tracks), яка повертає об’єкт, де ключ — mood, а значення — масив назв треків цього настрою.",
+    "reqs": [
+      "Створіть порожній об’єкт для груп.",
+      "Переберіть масив і перевірте title та mood.",
+      "Не додавайте елементи з порожніми рядками."
+    ],
+    "starterParams": "tracks",
+    "starterBody": "// Згрупуйте назви треків за настроєм",
+    "tests": [
+      {
+        "expr": "groupTracksByMood([{ mood: 'focus', title: 'Orbit' }, { mood: 'chill', title: 'Blue' }, { mood: 'focus', title: 'Signal' }])",
+        "expected": {
+          "focus": [
+            "Orbit",
+            "Signal"
+          ],
+          "chill": [
+            "Blue"
+          ]
+        }
+      },
+      {
+        "expr": "groupTracksByMood([{ mood: ' ', title: 'Nope' }])",
+        "expected": {}
+      },
+      {
+        "expr": "groupTracksByMood([])",
+        "expected": {}
+      },
+      {
+        "expr": "groupTracksByMood([{ mood: 'focus', title: 'One' }, null, { mood: 'focus', title: '  ' }])",
+        "expected": {
+          "focus": [
+            "One"
+          ]
+        }
+      },
+      {
+        "expr": "groupTracksByMood('not an array')",
+        "expected": {}
+      },
+      {
+        "expr": "groupTracksByMood([{ mood: 'relax', title: 'Rain' }, { mood: 'relax', title: 'Waves' }])",
+        "expected": {
+          "relax": [
+            "Rain",
+            "Waves"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "6.5",
+    "moduleIdx": 6,
+    "name": "findMostPopularTag",
+    "title": "Клуб мемів: найпопулярніший тег",
+    "level": "Середній рівень",
+    "goal": "Напишіть findMostPopularTag(posts), яка повертає тег, що трапляється найчастіше в масиві posts. Якщо тегів немає — поверніть порожній рядок. За однакової кількості залиште той, який зустрівся першим.",
+    "reqs": [
+      "У кожного допису може бути масив tags.",
+      "Порахуйте кількість тегів у звичайному об’єкті.",
+      "Знайдіть найбільшу кількість проходом по ключах."
+    ],
+    "starterParams": "posts",
+    "starterBody": "// Порахуйте теги та знайдіть найчастіший",
+    "tests": [
+      {
+        "expr": "findMostPopularTag([{ tags: ['games', 'music'] }, { tags: ['games'] }, { tags: [' art '] }])",
+        "expected": "games"
+      },
+      {
+        "expr": "findMostPopularTag([{ tags: ['Art'] }, { tags: ['art'] }])",
+        "expected": "art"
+      },
+      {
+        "expr": "findMostPopularTag([{ tags: [] }, {}])",
+        "expected": ""
+      },
+      {
+        "expr": "findMostPopularTag([{ tags: ['first', 'second'] }])",
+        "expected": "first"
+      },
+      {
+        "expr": "findMostPopularTag([{ tags: ['fun'] }, null, { tags: ['fun', 'fun'] }])",
+        "expected": "fun"
+      },
+      {
+        "expr": "findMostPopularTag('not an array')",
+        "expected": ""
+      }
+    ]
+  },
+  {
+    "id": "6.6",
+    "moduleIdx": 6,
+    "name": "searchMessages",
+    "title": "Чат команди: знайти повідомлення за словом",
+    "level": "Середній рівень",
+    "goal": "Напишіть searchMessages(messages, query), яка повертає id повідомлень, у яких текст містить query без урахування регістру.",
+    "reqs": [
+      "Працюйте з масивом об’єктів { id, text }.",
+      "Якщо query порожній або не рядок — поверніть порожній масив.",
+      "Для порівняння використайте toLowerCase() та includes()."
+    ],
+    "starterParams": "messages, query",
+    "starterBody": "// Знайдіть id повідомлень, що містять запит",
+    "tests": [
+      {
+        "expr": "searchMessages([{ id: 1, text: 'New level unlocked' }, { id: 2, text: 'Find the hidden key' }, { id: 3, text: 'LEVEL UP' }], 'level')",
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "expr": "searchMessages([{ id: 'x', text: 'hello' }], '  ')",
+        "expected": []
+      },
+      {
+        "expr": "searchMessages([], 'key')",
+        "expected": []
+      },
+      {
+        "expr": "searchMessages([{ id: 8, text: 'quest complete' }, { id: 9, text: 'quest started' }], 'quest')",
+        "expected": [
+          8,
+          9
+        ]
+      },
+      {
+        "expr": "searchMessages([{ id: 1, text: 'a long story' }, { id: 2, text: 'hi' }], 'long story')",
+        "expected": [
+          1
+        ]
+      },
+      {
+        "expr": "searchMessages(null, 'hello')",
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "6.7",
+    "moduleIdx": 6,
+    "name": "countReactions",
+    "title": "Реакції спільноти: підсумувати емодзі",
+    "level": "Середній рівень",
+    "goal": "Напишіть countReactions(posts), яка повертає об’єкт із кількістю кожної реакції з масивів reactions у дописах.",
+    "reqs": [
+      "Обробіть вкладені масиви.",
+      "Пропускайте порожні або не рядкові реакції.",
+      "Ключами об’єкта мають бути назви реакцій."
+    ],
+    "starterParams": "posts",
+    "starterBody": "// Порахуйте всі реакції",
+    "tests": [
+      {
+        "expr": "countReactions([{ reactions: ['🔥', '💡'] }, { reactions: ['🔥', '🔥'] }])",
+        "expected": {
+          "🔥": 3,
+          "💡": 1
+        }
+      },
+      {
+        "expr": "countReactions([{ reactions: ['ok', '', null] }, {}])",
+        "expected": {
+          "ok": 1
+        }
+      },
+      {
+        "expr": "countReactions(null)",
+        "expected": {}
+      },
+      {
+        "expr": "countReactions([{ reactions: ['🎯'] }, { reactions: ['🎯'] }, { reactions: ['🎉'] }])",
+        "expected": {
+          "🎯": 2,
+          "🎉": 1
+        }
+      },
+      {
+        "expr": "countReactions([{ reactions: [] }, null, { reactions: '🔥' }])",
+        "expected": {}
+      },
+      {
+        "expr": "countReactions([])",
+        "expected": {}
+      }
+    ]
+  },
+  {
+    "id": "6.8",
+    "moduleIdx": 6,
+    "name": "createTeamReport",
+    "title": "Кіберспортивна команда: короткий звіт",
+    "level": "Середній рівень",
+    "goal": "Напишіть createTeamReport(players), яка повертає { playerCount, averageScore, names }. Некоректні записи без рядкового імені або числового score пропускайте.",
+    "reqs": [
+      "Використайте цикл для підрахунку.",
+      "Округліть середній бал до цілого через Math.round().",
+      "Якщо гравців немає, поверніть нульові значення та порожній масив."
+    ],
+    "starterParams": "players",
+    "starterBody": "// Зберіть статистику команди",
+    "tests": [
+      {
+        "expr": "createTeamReport([{ name: 'Mira', score: 80 }, { name: 'Oleh', score: 91 }, { name: '', score: 100 }])",
+        "expected": {
+          "playerCount": 2,
+          "averageScore": 86,
+          "names": [
+            "Mira",
+            "Oleh"
+          ]
+        }
+      },
+      {
+        "expr": "createTeamReport([{ name: 'No score' }])",
+        "expected": {
+          "playerCount": 0,
+          "averageScore": 0,
+          "names": []
+        }
+      },
+      {
+        "expr": "createTeamReport([])",
+        "expected": {
+          "playerCount": 0,
+          "averageScore": 0,
+          "names": []
+        }
+      },
+      {
+        "expr": "createTeamReport([{ name: 'A', score: 1 }, { name: 'B', score: 2 }])",
+        "expected": {
+          "playerCount": 2,
+          "averageScore": 2,
+          "names": [
+            "A",
+            "B"
+          ]
+        }
+      },
+      {
+        "expr": "createTeamReport([{ name: 'C', score: Infinity }, { name: 'D', score: NaN }])",
+        "expected": {
+          "playerCount": 0,
+          "averageScore": 0,
+          "names": []
+        }
+      },
+      {
+        "expr": "createTeamReport('not an array')",
+        "expected": {
+          "playerCount": 0,
+          "averageScore": 0,
+          "names": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "6.9",
+    "moduleIdx": 6,
+    "name": "getQuestProgress",
+    "title": "Прогрес пригоди: виконано та залишилось",
+    "level": "Середній рівень",
+    "goal": "Напишіть getQuestProgress(quests), яка повертає { total, completed, remaining, percent }. Відсоток — ціле число, для порожнього списку дорівнює 0.",
+    "reqs": [
+      "Порахуйте завершені квести completed === true.",
+      "remaining дорівнює total мінус completed.",
+      "Порахуйте відсоток через Math.round()."
+    ],
+    "starterParams": "quests",
+    "starterBody": "// Обчисліть прогрес проходження",
+    "tests": [
+      {
+        "expr": "getQuestProgress([{ completed: true }, { completed: false }, { completed: true }, {}])",
+        "expected": {
+          "total": 4,
+          "completed": 2,
+          "remaining": 2,
+          "percent": 50
+        }
+      },
+      {
+        "expr": "getQuestProgress([{ completed: true }, { completed: true }])",
+        "expected": {
+          "total": 2,
+          "completed": 2,
+          "remaining": 0,
+          "percent": 100
+        }
+      },
+      {
+        "expr": "getQuestProgress(null)",
+        "expected": {
+          "total": 0,
+          "completed": 0,
+          "remaining": 0,
+          "percent": 0
+        }
+      },
+      {
+        "expr": "getQuestProgress([{ completed: true }, { completed: false }, { completed: false }])",
+        "expected": {
+          "total": 3,
+          "completed": 1,
+          "remaining": 2,
+          "percent": 33
+        }
+      },
+      {
+        "expr": "getQuestProgress([{ completed: 1 }, null, { completed: true }])",
+        "expected": {
+          "total": 3,
+          "completed": 1,
+          "remaining": 2,
+          "percent": 33
+        }
+      },
+      {
+        "expr": "getQuestProgress([])",
+        "expected": {
+          "total": 0,
+          "completed": 0,
+          "remaining": 0,
+          "percent": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "6.10",
+    "moduleIdx": 6,
+    "name": "buildStoreReceipt",
+    "title": "Магазин пригод: сформувати чек",
+    "level": "Середній рівень",
+    "goal": "Напишіть buildStoreReceipt(items), яка повертає { lines, total }. Кожен рядок має вигляд 'Назва × кількість — ціна грн'. У суму включайте лише коректні товари.",
+    "reqs": [
+      "Переберіть масив об’єктів { name, price, quantity }.",
+      "Назву очистьте від крайніх пробілів.",
+      "Для валідного товару додайте рядок у lines і price × quantity до total."
+    ],
+    "starterParams": "items",
+    "starterBody": "// Сформуйте текстові рядки чека та загальну суму",
+    "tests": [
+      {
+        "expr": "buildStoreReceipt([{ name: '  Плазмовий м’яч ', price: 12, quantity: 2 }, { name: 'Карта', price: 5, quantity: 1 }])",
+        "expected": {
+          "lines": [
+            "Плазмовий м’яч × 2 — 24 грн",
+            "Карта × 1 — 5 грн"
+          ],
+          "total": 29
+        }
+      },
+      {
+        "expr": "buildStoreReceipt([{ name: 'Зламаний предмет', price: -2, quantity: 1 }])",
+        "expected": {
+          "lines": [],
+          "total": 0
+        }
+      },
+      {
+        "expr": "buildStoreReceipt([])",
+        "expected": {
+          "lines": [],
+          "total": 0
+        }
+      },
+      {
+        "expr": "buildStoreReceipt([{ name: 'Нульовий бонус', price: 0, quantity: 3 }, { name: '   ', price: 3, quantity: 1 }])",
+        "expected": {
+          "lines": [
+            "Нульовий бонус × 3 — 0 грн"
+          ],
+          "total": 0
+        }
+      },
+      {
+        "expr": "buildStoreReceipt([{ name: 'Безкінечний предмет', price: Infinity, quantity: 1 }, null])",
+        "expected": {
+          "lines": [],
+          "total": 0
+        }
+      },
+      {
+        "expr": "buildStoreReceipt('not an array')",
+        "expected": {
+          "lines": [],
+          "total": 0
+        }
+      }
+    ]
   }
 ];
 
@@ -6094,3 +6658,4 @@ export const ENCRYPTED_SOLUTIONS = {
   "5.39": "39851fd465320757f3ce2254:4b0decc78f9f9368151336fc8f9e8f48:b0a0ea7cb2d3e8f15116c0fef3b3ddae359002f224de568e284db7432bffdafe0f06f469787fe76bf4b8d8e487ea4378b1b3a481493d06d3acdc0a699cbb854f3d06bc8212f136bce40a7d86c8f9de38ccdcea786e2fccbea297cee81a2880462bdde2f57927fa4db8d09471c6fca59bc6dac80e5d43111a077319f290edad08e4b493133da320a2d5b59070732ae268e06381af36ac3b5bf344034c92dd4780ee7ead1c08687450f7be263967729b67a0426fd5afa96c8a70966c9b20a6836fb5488a9960fc4a05a2ea9c32cb6aad7cc1ba1d49eecca51effc7aa918cafefd88c2375529be65a328fb92a0998cd640e600bdd8a56979cca54f67e159bee277d2153941520e617d2a7f4419d86e9c8f822b1e9f3bb1ec17c55cf291838bc294cfecfa5f700048d657812e6c93418f44efd2f9b023b50c2a7bc8bbfd933a972f1db386fd98e951cb1253df707c48bfd4501484e4f41c56b94449ae2f9c69283628ed1ea1f05ce6bea8f1fb50eb25450ecfb7576644038e3b1b754656225946fc6cfcbc083926c741d4383a832c5dc4ea11a7a7ce75ee949009e9183d71419384a883ed2be28cd6b17e372e7ba8545ad6d5c2db587a073e168639976e38919c993f03e39add3a67ce7cf2aa5dc6c9a4b67af44bf502c9f43f7dc124b2a12b8397cb4a2eb19e7afce7ca409d69d2184cbb3c4fcd5a1d8fe4f123da4a0f2b43af4ad4310be614fd2b0276656015620e0f9f0f37f7612b576b850d0c03b408df0eff5a4ef973d00fd34e8cc7d2f3451b23569bc3d913ce7ce0a654b8e52b889c8b7d930a76c5ae6e9a8ab7c3be83be473df19f6b46c0a37dc2896352d2981bb022586c609f092fee6bbc7ed9c344add9e913663c35c26b337b6a6916c153c52f7e38a9158e772f661884b0d1436f6c64a20ea42814c3db3ae32f33e12e548439f8cea76e116832e773dded05f2b3ebf7aa9866d0817d68e41cd65d28e11a8b585a9bd884a296b413c4b873741b197b466e87907f46a15975f49161ae8365b7afff6a9ccf4b5eaef0698a69820883516a25d4c0c5cf1202880e57dae62d82718b0673ca98666a8f55025e61b13942fddd57ca6bbce83abc394db547543717cbde0299f540ecd21254e5daf678359ad355d6e2b8e48ce15b26f7a63befc2680da78ec300df566b595d94f74bb980329001ee7114a1b972ba778adfb4e04ae560ec075f788894a47d3a4db346fe07eafb8b876c185421fbc145aa3b8fe34fdabc4ce8d3c24de9c266650c17a7bac192cb07f56286ec7fe4ea421b4bd19a90348e782cac88e09528833067e0f9c8182744b431a8dbb9ae1ad72176feea32a2b6dfb16f57364bb381411054fbf2e3a47baa4cf39ed0670747d3e36936437c1ed7ba347f834751fc4443951d7740385b13f88ef7e7f986371f89b08235890a5d9a271825fc74b199db97fd68d8d1602f42e8668fdf7235b99708ea260aa2957bf819aa90ebc0e5cf5593b8cec084bf19662991811a634c145b02e235cf8f76d08b5b735b63cb01a7aecadfcd11a01aa34c028e6ff48f7248ece19c51f9a0fe19dc6f9c84714bb13d09a7d9598992d40b2405a3927359645d82237157f73ad40ef928f4e9256e4606ca5876ce6502dc4a308ec0434fb21909d2b01f7227159c794592cf8c5ac61cb3237d1d49e9ba55f96155fc59c6e57f5a9033944be21074b2c2f100874",
   "5.40": "7add8ce0b25f2adfbc977a2c:afad8a894b2caf3df19e55640f01cd4b:f56ded83c4f37ce5d9a268f16377dbb7ef9f13b4b77da662e71fa7be003a6c2dabde611b77aada21dbd593ca3a0ffd92b1a78c6466037b8dc618e07bde282f9a0fa5cfc0f5a0f58948f1951b45dc9bc112ac32deb9a9daf63479264261dcab19a4db323a6b22ca1a6a091cce4bf12dd259739c7e707a958605a01966055717f9506b365147c93f574af01cfdf2a4b742d0b0d6cc693976f4b8c54a5d9c71fb18a095589bedce840ab868002d90ec53ba03a82c68b5f19527dbcbc57804ea4060e684b326b00681f96c506512d2e8d9f12c6ac9813f9ed9de9d0f9fc2df974db31481ce7f2d02fc4e092c929560107b6faa258ebb07d4edb8fd9845f83e31300c290da44592aa79e90f1ee47822294edcbbe46b4d7b883cab97bb16946034aad59d8fb0d00e668456c5ebaa26cb2e9d942632ae2d35e37dc529524dfb94835d61a5230d4ec1f1687a256955308a7c52713feb5d12f3e968d1a298565a0a4bb786dec4edc02ee57cffc8784b2a336d4897726f95d632aa3921df0a02058768bcff5f1b89ed0537501408ef14cc545a00e680398a8b0b0e75ccd4d682802dce0890d933f39703240e36206fb3e742fd186a859c26912351d00ab9cac1ef611a4e1f11e7f2858dcf2110482963c609e5a502485d1b26b08bf19d705da2d40686c78c6e3601012c9ef32e4cb319421f284c26ac7df69218299e0504cb3d8881c1db4d6fa8f80271d6da2dc92996798ab79c5e57fc6c3dcaadd70f055aa48c4aff3e24f6c0ad0b85dbfb0d5bb944a899681bf52c57c382b795d0ed0117ce925f02b7d9005b4c76cf2b21f25efba92c2de618b438dee7b24458ea57c2"
 };
+

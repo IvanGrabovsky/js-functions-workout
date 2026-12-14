@@ -27,9 +27,10 @@ jobs:
       - name: Run Vitest Suite
         id: vitest
         run: |
-          npx vitest run --reporter=verbose --reporter=json --outputFile=test-results.json || true
+          npx vitest run --reporter=verbose --reporter=json --outputFile=test-results.json
 
       - name: Generate Evaluation Summary
+        if: always()
         run: |
           node -e "
             const fs = require('fs');
@@ -53,5 +54,7 @@ jobs:
                 md += '💡 **Порада:** Перегляньте непройдені тести вище, щоб знайти невідповідності у вимогах.\n';
               }
               fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+            } else {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## 📊 Результати автоперевірки завдань\n\nНе вдалося сформувати звіт тестів. Перевірте журнал кроку Vitest вище.\n');
             }
           "

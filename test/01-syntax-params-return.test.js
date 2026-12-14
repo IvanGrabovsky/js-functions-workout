@@ -36,7 +36,7 @@ import {
   generateSlug,
   secondsToHms,
   calculateTaxDiscount,
-  clampNumber,
+  clampToRange,
   isPalindromeText,
   truncateWords,
   parseQueryString
@@ -496,15 +496,15 @@ describe("Частина 1: Синтаксис функцій, параметр�
     });
   });
 
-  describe("1.37 clampNumber - Обмеження числа в діапазоні (Clamp Helper)", () => {
-    it("тест 1: clampNumber(15, 0, 10)", () => {
-      expect(clampNumber(15, 0, 10)).toEqual(10);
+  describe("1.37 clampToRange - Обмеження числа в діапазоні (Clamp Helper)", () => {
+    it("тест 1: clampToRange(15, 0, 10)", () => {
+      expect(clampToRange(15, 0, 10)).toEqual(10);
     });
-    it("тест 2: clampNumber(-5, 0, 10)", () => {
-      expect(clampNumber(-5, 0, 10)).toEqual(0);
+    it("тест 2: clampToRange(-5, 0, 10)", () => {
+      expect(clampToRange(-5, 0, 10)).toEqual(0);
     });
-    it("тест 3: clampNumber(7, 0, 10)", () => {
-      expect(clampNumber(7, 0, 10)).toEqual(7);
+    it("тест 3: clampToRange(7, 0, 10)", () => {
+      expect(clampToRange(7, 0, 10)).toEqual(7);
     });
   });
 

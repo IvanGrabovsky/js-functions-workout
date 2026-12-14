@@ -1,6 +1,6 @@
 /**
  * Частина 2: Області видимості, Hoisting та Замикання (з циклами й масивами)
- * Scope (Global, Function, Block), Scope Chain, Hoisting var vs let/const, Closures (замикання), приватний стан, робота з 2D матрицями, циклами й масивами.
+ * Scope (Global, Function, Block), Scope Chain, Hoisting var vs let/const, Closures (замикання), приватний стан, робота з 2D-матрицями, циклами й масивами.
  */
 
 /**
