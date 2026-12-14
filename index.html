@@ -314,10 +314,23 @@
       text-transform: uppercase;
     }
 
-    .module-picker-bar select {
+    .module-picker-control {
+      position: relative;
+      min-width: 0;
+    }
+
+    .module-picker-control.open {
+      z-index: 30;
+    }
+
+    .module-picker-trigger {
+      display: flex;
       width: 100%;
       min-height: 44px;
-      padding: 10px 40px 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
       color: var(--text-main);
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -326,30 +339,154 @@
       font-size: 14px;
       font-weight: 600;
       line-height: 1.4;
-      appearance: none;
+      text-align: left;
       cursor: pointer;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-      background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
-      background-size: 6px 6px, 6px 6px;
-      background-repeat: no-repeat;
-      color-scheme: dark;
     }
 
-    .module-picker-bar select:hover {
+    .module-picker-trigger:hover,
+    .module-picker-control.open .module-picker-trigger {
       border-color: var(--color-primary);
       background-color: var(--bg-card-hover);
     }
 
-    .module-picker-bar select:focus-visible {
+    .module-picker-trigger:focus-visible {
       outline: 2px solid var(--color-primary);
       outline-offset: 2px;
-      border-color: var(--color-primary);
     }
 
-    .module-picker-bar select option {
-      color: #f4f4f5;
-      background: #171a20;
+    .module-picker-trigger-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .module-picker-chevron {
+      flex: 0 0 auto;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .module-picker-control.open .module-picker-chevron {
+      transform: rotate(180deg);
+    }
+
+    .module-picker-menu {
+      position: absolute;
+      z-index: 31;
+      top: calc(100% + 8px);
+      right: 0;
+      left: 0;
+      display: grid;
+      gap: 4px;
+      max-height: min(360px, 55vh);
+      overflow-y: auto;
+      padding: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-active);
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .module-picker-menu[hidden] {
+      display: none;
+    }
+
+    .module-picker-option {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 10px;
+      color: var(--text-main);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .module-picker-option:hover,
+    .module-picker-option:focus-visible {
+      background: var(--bg-card-hover);
+      border-color: var(--border-subtle);
+      outline: none;
+    }
+
+    .module-picker-option[aria-selected="true"] {
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+      border-color: rgba(62, 207, 142, 0.3);
+    }
+
+    .module-picker-option-number {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .module-picker-option-title {
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .module-picker-option-count {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    [data-theme="light"] .module-picker-trigger {
+      color: #0f172a;
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    [data-theme="light"] .module-picker-trigger:hover,
+    [data-theme="light"] .module-picker-control.open .module-picker-trigger {
+      background-color: #f8fafc;
+      border-color: #059669;
+    }
+
+    [data-theme="light"] .module-picker-menu {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    [data-theme="light"] .module-picker-option {
+      color: #0f172a;
+    }
+
+    [data-theme="light"] .module-picker-option:hover,
+    [data-theme="light"] .module-picker-option:focus-visible {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+    }
+
+    [data-theme="light"] .module-picker-option[aria-selected="true"] {
+      color: #047857;
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    [data-theme="light"] .module-picker-option-count {
+      color: #64748b;
     }
 
     .module-picker-meta {
@@ -365,24 +502,6 @@
       color: var(--color-primary);
       font-family: var(--font-mono);
       font-size: 11px;
-    }
-
-    [data-theme="light"] .module-picker-bar select {
-      color: #0f172a;
-      background-color: #ffffff;
-      border-color: #cbd5e1;
-      background-image: linear-gradient(45deg, transparent 50%, #475569 50%), linear-gradient(135deg, #475569 50%, transparent 50%);
-      color-scheme: light;
-    }
-
-    [data-theme="light"] .module-picker-bar select:hover {
-      background-color: #f8fafc;
-      border-color: #059669;
-    }
-
-    [data-theme="light"] .module-picker-bar select option {
-      color: #0f172a;
-      background: #ffffff;
     }
 
     @media (max-width: 640px) {
@@ -1453,8 +1572,14 @@
     <!-- TAB 1: TRAINER -->
     <div id="tab-trainer" class="tab-content">
       <div class="module-picker-bar">
-        <label for="moduleSelect">Частина модуля</label>
-        <select id="moduleSelect" aria-label="Оберіть частину модуля"></select>
+        <label id="moduleSelectLabel" for="moduleSelectButton">Частина модуля</label>
+        <div class="module-picker-control" id="modulePickerControl">
+          <button class="module-picker-trigger" id="moduleSelectButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="modulePickerMenu">
+            <span class="module-picker-trigger-label" id="modulePickerValue">Оберіть частину модуля</span>
+            <span class="module-picker-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="module-picker-menu" id="modulePickerMenu" role="listbox" aria-labelledby="moduleSelectLabel" hidden></div>
+        </div>
         <div class="module-picker-meta" id="modulePickerMeta" aria-live="polite"></div>
       </div>
       <div class="trainer-layout">
@@ -2889,38 +3014,122 @@ window.addEventListener('unhandledrejection', event => {
     // ==========================================
     // PART SWITCHER & TASK LIST
     // ==========================================
-    const moduleSelect = document.getElementById('moduleSelect');
+    const modulePickerControl = document.getElementById('modulePickerControl');
+    const moduleSelectButton = document.getElementById('moduleSelectButton');
+    const modulePickerValue = document.getElementById('modulePickerValue');
+    const modulePickerMenu = document.getElementById('modulePickerMenu');
+
     function renderPartSwitcher() {
-      if (moduleSelect) {
-        moduleSelect.innerHTML = '';
+      if (modulePickerMenu) {
+        modulePickerMenu.innerHTML = '';
         MODULES.forEach(mod => {
-          const opt = document.createElement('option');
-          opt.value = mod.idx;
           const taskCount = ALL_TASKS.filter(task => task.moduleIdx === mod.idx).length;
-          opt.textContent = `Частина ${mod.idx} · ${mod.shortTitle || mod.title} · ${taskCount} завдань`;
-          if (mod.idx === currentModuleIdx) opt.selected = true;
-          moduleSelect.appendChild(opt);
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'module-picker-option';
+          option.dataset.modIdx = mod.idx;
+          option.tabIndex = -1;
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', String(mod.idx === currentModuleIdx));
+
+          const number = document.createElement('span');
+          number.className = 'module-picker-option-number';
+          number.textContent = String(mod.idx);
+
+          const title = document.createElement('span');
+          title.className = 'module-picker-option-title';
+          title.textContent = mod.shortTitle || mod.title;
+
+          const count = document.createElement('span');
+          count.className = 'module-picker-option-count';
+          count.textContent = `${taskCount} завдань`;
+
+          option.append(number, title, count);
+          option.addEventListener('click', () => selectModule(mod.idx));
+          modulePickerMenu.appendChild(option);
         });
       }
       updateModulePickerMeta();
     }
 
-    moduleSelect?.addEventListener('change', () => {
-      const selectedModuleIdx = Number(moduleSelect.value);
+    function selectModule(selectedModuleIdx) {
       if (!MODULES.some(mod => mod.idx === selectedModuleIdx)) return;
       currentModuleIdx = selectedModuleIdx;
+      closeModulePicker(true);
       updateModulePickerMeta();
       renderTaskPills();
       const firstTask = ALL_TASKS.find(task => task.moduleIdx === currentModuleIdx);
       if (firstTask) selectTask(firstTask);
+    }
+
+    function openModulePicker(focusSelected = false) {
+      if (!modulePickerMenu || !moduleSelectButton) return;
+      modulePickerMenu.hidden = false;
+      modulePickerControl.classList.add('open');
+      moduleSelectButton.setAttribute('aria-expanded', 'true');
+      if (focusSelected) {
+        modulePickerMenu.querySelector('[aria-selected="true"]')?.focus();
+      }
+    }
+
+    function closeModulePicker(returnFocus = false) {
+      if (!modulePickerMenu || !moduleSelectButton) return;
+      modulePickerMenu.hidden = true;
+      modulePickerControl.classList.remove('open');
+      moduleSelectButton.setAttribute('aria-expanded', 'false');
+      if (returnFocus) moduleSelectButton.focus();
+    }
+
+    moduleSelectButton?.addEventListener('click', () => {
+      if (modulePickerMenu?.hidden) openModulePicker();
+      else closeModulePicker();
+    });
+
+    moduleSelectButton?.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        openModulePicker(true);
+      }
+    });
+
+    modulePickerMenu?.addEventListener('keydown', event => {
+      const options = [...modulePickerMenu.querySelectorAll('.module-picker-option')];
+      if (!options.length) return;
+      const currentIndex = options.indexOf(document.activeElement);
+      let nextIndex = currentIndex;
+
+      if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % options.length;
+      else if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + options.length) % options.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = options.length - 1;
+      else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModulePicker(true);
+        return;
+      } else {
+        return;
+      }
+
+      event.preventDefault();
+      options[nextIndex]?.focus();
+    });
+
+    document.addEventListener('pointerdown', event => {
+      if (modulePickerControl && !modulePickerControl.contains(event.target)) {
+        closeModulePicker();
+      }
     });
 
     function updateModulePickerMeta() {
-      if (moduleSelect) moduleSelect.value = currentModuleIdx;
       const module = MODULES.find(mod => mod.idx === currentModuleIdx);
       const meta = document.getElementById('modulePickerMeta');
       if (module && meta) {
         const taskCount = ALL_TASKS.filter(task => task.moduleIdx === module.idx).length;
+        if (modulePickerValue) modulePickerValue.textContent = `Частина ${module.idx} · ${module.shortTitle || module.title} · ${taskCount} завдань`;
+        modulePickerMenu?.querySelectorAll('.module-picker-option').forEach(option => {
+          const selected = Number(option.dataset.modIdx) === currentModuleIdx;
+          option.setAttribute('aria-selected', String(selected));
+        });
         meta.innerHTML = `<strong>Частина ${module.idx} · ${taskCount} завдань</strong><br>${module.desc}`;
       }
     }
@@ -2946,7 +3155,6 @@ window.addEventListener('unhandledrejection', event => {
     function selectTask(task) {
       currentTask = task;
       currentModuleIdx = task.moduleIdx;
-      if (moduleSelect) moduleSelect.value = currentModuleIdx;
       updateModulePickerMeta();
 
       document.getElementById('activeTaskIdBadge').textContent = task.id + ' • ' + task.level;
